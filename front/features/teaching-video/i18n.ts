@@ -1,0 +1,86 @@
+// 教学视频工作台的中英文文案（跟随页头的语言选择）。
+const zh = {
+  title: '教学视频工作台',
+  subtitle: '脚本进，成片出。',
+  episodes: '分集', newEpisode: '新建分集', create: '创建', cancel: '取消',
+  epId: '分集 ID（如 ep02）', epTitle: '标题', epShots: '镜头数', epShotsHint: '创建后默认有这么多个空白镜头，之后在“分镜处理”页左侧随时增减。',
+  services: '服务', serviceOk: '正常', serviceDown: '不可用',
+  browser: '渲染浏览器', ffmpeg: 'ffmpeg', voice: '配音',
+  configured: '已配置', notConfigured: '未配置',
+  format: '画幅', landscape: '横屏 16:9', portrait: '竖屏 9:16',
+  steps: { script: '脚本', code: '画面编排', voice: '配音', timeline: '时间线', render: '渲染', compose: '合成', verify: '校验' },
+  codeMissing: '这一集还没有画面编排代码。在右侧对话里告诉 AI：“为 {id} 编排画面”，AI 会按项目技能写好代码并通过校验。',
+  runAll: '一键出片', runStep: '只运行此步', stop: '停止', running: '进行中', failed: '失败', done: '完成',
+  lines: '{a}/{b} 句', frames: '{a}/{b} 帧', duration: '{s} 秒',
+  stale: '已过期', progress: '进度', perFrame: '{ms} 毫秒/帧', eta: '预计还需 {m} 分钟',
+  preview: '抽帧预览', makeStills: '生成预览', remakeStills: '重新生成', stillsSaved: '已保存 {n} 张 · {time}',
+  stillsStale: '生成后{why}有改动，这些预览可能已过时，可以重新生成。',
+  stillsWhy: { timeline: '台词或时长', style: '风格', subtitles: '字幕设置', code: '画面代码' } as Record<string, string>,
+  video: '成片', download: '下载 MP4', srt: '下载字幕 SRT', vtt: 'VTT',
+  noVideo: '还没有成片。', verifyOk: '校验通过 {p}/{t}', verifyBad: '校验未通过 {p}/{t}',
+  script: '旁白脚本', scriptHint: '台词按顺序排列，tts 是朗读文本，sub 是字幕文本。镜头在“分镜处理”页增减。',
+  save: '保存', saved: '已保存', invalid: '脚本有问题：',
+  voiceSettings: '配音设置', voiceHint: '使用你自己的 MiniMax API Key，密钥只保存在本机项目的 local-secrets/ 中，不会显示或上传到别处。',
+  region: '区域', model: '模型', apiKey: 'API Key', keyPlaceholder: '粘贴新的 API Key（留空则不修改）', deleteKey: '删除密钥',
+  check: '一致性校验', runCheck: '运行校验', updateLock: '确认变化并更新基线', checkHint: '检查分集代码规则、资产指纹、同一帧逐像素复现、跨集主角一致。',
+  lint: '检查编排代码', lintOk: '编排代码检查通过', log: '日志', refresh: '刷新', empty: '还没有分集。',
+  // 分集检索与分组（2026-12-11）
+  grp: {
+    search: '搜索编号或标题', searchLabel: '搜索分集', clear: '清除搜索', found: '找到 {n} 个', noMatch: '没有找到“{q}”',
+    ungrouped: '未分组', count: '{n}', newGroup: '新建分组', groupName: '分组名', create: '创建', save: '保存', cancel: '取消',
+    newWith: '新建分组，并移入 {n} 个分集', rename: '改名', remove: '删除分组',
+    confirmRemove: '删除分组“{name}”？里面的 {n} 个分集会回到“未分组”，分集本身不受影响。',
+    more: '移动“{title}”', moveTo: '移到', moveOut: '移出分组（回到未分组）', moveNew: '新建分组并移入…', inGroup: '现在在：{name}',
+    moveFound: '把这 {n} 个移到…', emptyGroup: '空分组。把分集拖到这里，或点分集右边的 ⋯ 移进来。',
+    up: '上移', down: '下移', drag: '拖动调整顺序，也可以拖到别的分组', dragGroup: '拖动调整分组顺序', dropUngrouped: '拖到这里移出分组',
+    epRename: '改名', epTitle: '分集标题', epRenameHint: '只改标题，编号 {id} 和集数不变。已出的画面里片头还是旧名字，重出开头的镜头后才会变。',
+    epDelete: '删除这一集',
+    confirmDeleteEp: '删除第 {num} 集“{title}”（{id}）？\n\n这一集的脚本、分镜和审核状态、配音、静帧、片段、成片和场景代码会一起移到回收站：\ndata/video-studio/trash/episodes/\n\n不是永久删除，需要时可以手动移回来。',
+    deletedEp: '已删除“{title}”，整集移到了回收站：{trash}',
+    collapseAll: '全部折叠', expandAll: '全部展开', current: '当前分集在这一组', pick: '选择分集', busy: '保存中…'
+  }
+};
+type Dict = typeof zh;
+const en: Dict = {
+  title: 'Teaching Video Studio',
+  subtitle: 'Script in, finished video out.',
+  episodes: 'Episodes', newEpisode: 'New episode', create: 'Create', cancel: 'Cancel',
+  epId: 'Episode ID (e.g. ep02)', epTitle: 'Title', epShots: 'Shots', epShotsHint: 'The episode starts with this many blank shots. Add or remove shots any time in the list on the left of the Storyboard page.',
+  services: 'Services', serviceOk: 'OK', serviceDown: 'Unavailable',
+  browser: 'Render browser', ffmpeg: 'ffmpeg', voice: 'Voice',
+  configured: 'Configured', notConfigured: 'Not configured',
+  format: 'Format', landscape: 'Landscape 16:9', portrait: 'Portrait 9:16',
+  steps: { script: 'Script', code: 'Scene code', voice: 'Voice', timeline: 'Timeline', render: 'Render', compose: 'Compose', verify: 'Verify' },
+  codeMissing: 'This episode has no scene code yet. In the chat, ask: "Write the scene for {id}". The AI follows the project skill and passes the checks.',
+  runAll: 'Make video', runStep: 'Run this step only', stop: 'Stop', running: 'Running', failed: 'Failed', done: 'Done',
+  lines: '{a}/{b} lines', frames: '{a}/{b} frames', duration: '{s} s',
+  stale: 'Outdated', progress: 'Progress', perFrame: '{ms} ms/frame', eta: 'About {m} min left',
+  preview: 'Preview frames', makeStills: 'Make previews', remakeStills: 'Make again', stillsSaved: '{n} saved · {time}',
+  stillsStale: 'The {why} changed after these were made, so they may be out of date. Make them again to refresh.',
+  stillsWhy: { timeline: 'lines or timing', style: 'style', subtitles: 'subtitle settings', code: 'scene code' } as Record<string, string>,
+  video: 'Video', download: 'Download MP4', srt: 'Download SRT', vtt: 'VTT',
+  noVideo: 'No video yet.', verifyOk: 'Verified {p}/{t}', verifyBad: 'Verification failed {p}/{t}',
+  script: 'Narration script', scriptHint: 'Lines play in order; tts is spoken text and sub is subtitle text. Add or remove shots on the Storyboard page.',
+  save: 'Save', saved: 'Saved', invalid: 'Script problems:',
+  voiceSettings: 'Voice settings', voiceHint: 'Uses your own MiniMax API key. The key stays in this project\'s local-secrets/ folder and is never shown or sent elsewhere.',
+  region: 'Region', model: 'Model', apiKey: 'API key', keyPlaceholder: 'Paste a new API key (leave empty to keep)', deleteKey: 'Delete key',
+  check: 'Consistency check', runCheck: 'Run check', updateLock: 'Accept changes and update baseline', checkHint: 'Checks scene-code rules, asset fingerprints, frame-exact reproduction and identical hosts across episodes.',
+  lint: 'Check scene code', lintOk: 'Scene code passed', log: 'Log', refresh: 'Refresh', empty: 'No episodes yet.',
+  grp: {
+    search: 'Search ID or title', searchLabel: 'Search episodes', clear: 'Clear search', found: '{n} found', noMatch: 'Nothing matches "{q}"',
+    ungrouped: 'Ungrouped', count: '{n}', newGroup: 'New group', groupName: 'Group name', create: 'Create', save: 'Save', cancel: 'Cancel',
+    newWith: 'New group with {n} episode(s)', rename: 'Rename', remove: 'Delete group',
+    confirmRemove: 'Delete the group "{name}"? Its {n} episode(s) go back to Ungrouped. The episodes themselves are not changed.',
+    more: 'Move "{title}"', moveTo: 'Move to', moveOut: 'Remove from group (back to Ungrouped)', moveNew: 'New group and move here…', inGroup: 'Now in: {name}',
+    moveFound: 'Move these {n} to…', emptyGroup: 'Empty group. Drag an episode here, or use ⋯ next to it.',
+    up: 'Move up', down: 'Move down', drag: 'Drag to reorder, or onto another group', dragGroup: 'Drag to reorder groups', dropUngrouped: 'Drop here to remove from its group',
+    epRename: 'Rename', epTitle: 'Episode title', epRenameHint: 'Only the title changes; ID {id} and the episode number stay. Rendered pictures keep the old title in the opening until you re-render the first shot.',
+    epDelete: 'Delete this episode',
+    confirmDeleteEp: 'Delete episode {num} "{title}" ({id})?\n\nIts script, storyboard and review status, voice, stills, clips, finished videos and scene code will be moved to the recycle folder:\ndata/video-studio/trash/episodes/\n\nThis is not permanent; you can move it back by hand.',
+    deletedEp: 'Deleted "{title}". The whole episode was moved to the recycle folder: {trash}',
+    collapseAll: 'Collapse all', expandAll: 'Expand all', current: 'The current episode is in this group', pick: 'Choose episode', busy: 'Saving…'
+  }
+};
+export const DICTS = { zh, en };
+export type T = Dict;
+export const fmt = (s: string, p: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(p[k] ?? ''));

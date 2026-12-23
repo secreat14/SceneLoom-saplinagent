@@ -1,0 +1,16 @@
+{
+  "id": "mint-fresh",
+  "name": "薄荷清新",
+  "description": "浅薄荷绿背景、柔和光线，适合低龄与生活科学类课程。",
+  "base": "classroom-warm",
+  "palette": {
+    "bgTop": "#F1FBF6", "bgBottom": "#DDF2E8", "floor": "#CFEADB",
+    "ink": "#1F3B3A", "teal": "#1FA58F", "orange": "#FF9466", "yellow": "#FFD36E", "pink": "#FF8FAB", "blue": "#57A0F0", "green": "#4DBF7A"
+  },
+  "light": {
+    "hemi": { "sky": "#FFFFFF", "ground": "#D3EFE1", "intensity": 2.2 },
+    "key": { "color": "#FFFBEF", "intensity": 1.35 },
+    "fill": { "color": "#E2F4FF", "intensity": 0.5 }
+  },
+  "subtitle": { "outline": "#1F3B3A" }
+}

@@ -1,0 +1,16 @@
+{
+  "note": "每个资产在标准机位下的渲染指纹（SHA-256）。改动资产后需有意识地运行 --update-lock 重新锁定。",
+  "assets": {
+    "robot": "a4b3b52a5eeeec31009928e4cace9d40cd99c171381898da8f95ab017ae2b765",
+    "kid": "6dd6577690da3e8cd18bb538e92fdf9293dbc326a731ce8ced636d77903379ed",
+    "monitor": "0495675df6e737377c4c2c2016db3e84fd96cec14c51c51f3c9844fd07d7d8f8",
+    "keyboard": "6cc8eea69edbc2468d8a31120c18de098f8ce5352fce335b0a2d0fd08b184ecc",
+    "microphone": "a15a70680c961bca9c895a3eb79211f3a1327cbc08fc3046e53e6a19a3d96529",
+    "webcam": "ca9590e7ea4e8eb3550b4960882f13f3fc801cea0347d6ef0e5f8fb730ad45da",
+    "chip": "3ce0b4f02f479164e837cc0e0229d51dfab818cfe65d1937b54aeb597ad9210b",
+    "speaker": "97ddcf23f33432f36c39be4db61419b190e329dfd8ba37b872354e99e930231c",
+    "printer": "bec3f952753c190c1cf8f9b2e3c5f7dfc5e0f81648f8ce0f311a11e03795f806",
+    "hand": "1d8e5c955116550738c3bf7dbb8a31c7f735feedd5aafc43a3a481ab6fee4a2d",
+    "switch": "d38e3c96179b46e2bd3b435ea10a6b66eb7e8da6ba65825d42dd26c1a2a4d914"
+  }
+}

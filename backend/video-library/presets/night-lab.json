@@ -1,0 +1,44 @@
+{
+  "id": "night-lab",
+  "name": "夜间实验室",
+  "description": "深蓝夜色背景、霓虹点缀，适合科技、编程类课程。",
+  "base": "classroom-warm",
+  "palette": {
+    "bgTop": "#1B2440",
+    "bgBottom": "#0F1528",
+    "floor": "#27325A",
+    "ink": "#1B2440",
+    "white": "#FFFFFF",
+    "shell": "#EEF2FA",
+    "shellShade": "#C3CEE0",
+    "teal": "#33D6C2",
+    "orange": "#FF9F5A",
+    "yellow": "#FFE07A",
+    "pink": "#FF84B4",
+    "blue": "#6EA8FF",
+    "purple": "#A895FF",
+    "green": "#6BE39A",
+    "red": "#FF6B6B",
+    "screen": "#0B1022",
+    "screenGlow": "#8CFFF0"
+  },
+  "light": {
+    "hemi": {
+      "sky": "#FFFFFF",
+      "ground": "#3A4A7A",
+      "intensity": 2.3
+    },
+    "key": {
+      "color": "#F2F5FF",
+      "intensity": 1.8
+    },
+    "fill": {
+      "color": "#8FB4FF",
+      "intensity": 0.8
+    }
+  },
+  "subtitle": {
+    "primary": "#FFFFFF",
+    "outline": "#0F1528"
+  }
+}

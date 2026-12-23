@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>教学视频工作台 · Teaching Video Studio</title>
+<link rel="stylesheet" href="preview/style.css" />
+</head>
+<body>
+<header>
+  <h1>教学视频工作台 · Teaching Video Studio</h1>
+  <nav aria-label="Language"><a href="#zh">简体中文</a><a href="#en">English</a></nav>
+</header>
+<main>
+  <section id="en" class="language">
+    <h2>Script in, finished teaching video out</h2>
+    <p class="lead">For teachers, course makers and trainers. You write the narration; the AI arranges the scene in three.js code; the studio voices, renders, mixes and checks the video. The cast, props, palette and cameras are shared code, so your characters look exactly the same in every episode.</p>
+    <p class="toc"><a href="#en-features">Features</a><a href="#en-start">Get started</a><a href="#en-needs">Requirements</a><a href="#en-limits">Limits</a></p>
+    <figure><img src="preview/ep01-75.jpg" alt="Sample episode frame: input, processing and output with the two hosts and a subtitle" /><figcaption>Episode 1 sample (included), landscape 16:9, subtitles burned in.</figcaption></figure>
+    <h3 id="en-features">Features</h3>
+    <div class="grid">
+      <div class="card"><h3>Consistent characters</h3><p>Hosts and props are built from shared code assets with fingerprint checks, not generated per shot, so they never drift between episodes.</p></div>
+      <div class="card"><h3>One-click pipeline</h3><p>Voice → timeline → render → compose → verify. Rendering resumes where it stopped.</p></div>
+      <div class="card"><h3>Landscape and portrait</h3><p>1920×1080 for courses and 1080×1920 for short-video platforms, from the same episode.</p></div>
+      <div class="card"><h3>Shot by shot</h3><p>An episode is a list of shots. You choose how many, and add, remove or reorder them. Animation is timed to the narration words.</p></div>
+      <div class="card"><h3>Automatic checks</h3><p>Resolution, frames, duration, audio-video sync, loudness, music and subtitles are verified on every export.</p></div>
+      <div class="card"><h3>Your own keys, your files</h3><p>Uses your own MiniMax key for narration. Everything stays in the project folder on your Mac.</p></div>
+    </div>
+    <div class="strip"><img src="preview/ep01-20.jpg" alt="Question segment" /><img src="preview/ep01-75.jpg" alt="Concept segment" /><img src="preview/ep01-120.jpg" alt="Example segment" /></div>
+    <h3 id="en-start">Get started</h3>
+    <ol>
+      <li>Install from the store and run <code>bash build.sh</code> in the project folder. Choose your language and finish the AI account setup in the browser page that opens.</li>
+      <li>Open the app. The studio lists the sample <strong>Episode 1</strong>; choose landscape or portrait and click <strong>Make video</strong>. No key is needed for the sample.</li>
+      <li>For a new episode: click <strong>New episode</strong>, write the narration script, add your MiniMax API key in <strong>Voice settings</strong>, and run Voice and Timeline.</li>
+      <li>In the chat, ask <code>Write the scene for ep02</code>. The AI follows the project skill and passes the scene-code checks. Then click <strong>Make video</strong> and download the MP4 and SRT.</li>
+    </ol>
+    <h3 id="en-needs">Requirements</h3>
+    <table>
+      <tr><th>Item</th><th>Notes</th></tr>
+      <tr><td>macOS 13.5+</td><td>Apple silicon or Intel. Only macOS is declared and tested.</td></tr>
+      <tr><td>ffmpeg with libx264</td><td><code>brew install ffmpeg</code>. Not bundled.</td></tr>
+      <tr><td>Google Chrome</td><td>Used headless for rendering. Alternatively install Playwright Chromium.</td></tr>
+      <tr><td>MiniMax account</td><td>Only for voicing new or changed lines. Charges go to your account.</td></tr>
+      <tr><td>AI model account</td><td>Only for the AI chat that writes scene code. Configured by you; provider charges may apply.</td></tr>
+    </table>
+    <h3 id="en-limits">Limits</h3>
+    <ul>
+      <li>Portrait keeps the landscape field of view, so the scene band is smaller and the HUD looks small. Portrait-specific cameras are planned.</li>
+      <li>A full 3-minute episode takes about 5–10 minutes to render on a recent Mac.</li>
+      <li>New characters or props are asset changes that affect every episode; they need your confirmation before the consistency baseline is updated.</li>
+    </ul>
+  </section>
+
+  <section id="zh" class="language">
+    <h2>脚本进，成片出</h2>
+    <p class="lead">面向教师、课程制作者和培训人员。你写旁白，AI 用 three.js 代码编排画面，工作台负责配音、渲染、混音和校验。角色、道具、配色和机位都是共用的代码，所以每一集里的人物都一模一样。</p>
+    <p class="toc"><a href="#zh-features">功能</a><a href="#zh-start">开始使用</a><a href="#zh-needs">环境要求</a><a href="#zh-limits">已知限制</a></p>
+    <figure><img src="preview/ep01-75.jpg" alt="样例分集画面：输入、处理、输出与两位主角，底部是字幕" /><figcaption>随包附带的第 1 集样例，横屏 16:9，字幕已烧录进画面。</figcaption></figure>
+    <h3 id="zh-features">功能</h3>
+    <div class="grid">
+      <div class="card"><h3>角色始终一致</h3><p>主角和道具由共用的代码资产构建，并有像素指纹校验。它们不是逐镜头生成的，所以不同集之间不会走样。</p></div>
+      <div class="card"><h3>一键出片</h3><p>配音 → 时间线 → 渲染 → 合成 → 校验。渲染中断后从断点续做。</p></div>
+      <div class="card"><h3>横屏与竖屏</h3><p>同一集可以输出 1920×1080（课程平台）和 1080×1920（短视频平台）两种画幅。</p></div>
+      <div class="card"><h3>以镜头为单位</h3><p>一集就是一串镜头，数量由你定，可以增减和调换顺序。动作对准旁白里的词。</p></div>
+      <div class="card"><h3>自动校验</h3><p>每次出片都检查分辨率、帧数、时长、音画同步、响度、配乐和字幕。</p></div>
+      <div class="card"><h3>自己的 Key，自己的文件</h3><p>配音使用你自己的 MiniMax Key，所有数据都保存在你 Mac 上的项目文件夹里。</p></div>
+    </div>
+    <div class="strip"><img src="preview/ep01-20.jpg" alt="问题段" /><img src="preview/ep01-75.jpg" alt="概念段" /><img src="preview/ep01-120.jpg" alt="例子段" /></div>
+    <h3 id="zh-start">开始使用</h3>
+    <ol>
+      <li>从商店安装后，在项目文件夹里运行 <code>bash build.sh</code>。选择语言，然后在打开的浏览器页面里完成 AI 账户设置。</li>
+      <li>打开应用，工作台里有样例<strong>第 1 集</strong>。选择横屏或竖屏，点<strong>一键出片</strong>。样例不需要任何 Key。</li>
+      <li>做新的一集：点<strong>新建分集</strong>，写好旁白脚本，在<strong>配音设置</strong>里填入你的 MiniMax API Key，然后运行"配音"和"时间线"。</li>
+      <li>在对话里说 <code>为 ep02 编排画面</code>。AI 会按项目技能写好代码并通过检查。然后点<strong>一键出片</strong>，下载 MP4 和 SRT 字幕。</li>
+    </ol>
+    <h3 id="zh-needs">环境要求</h3>
+    <table>
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td>macOS 13.5+</td><td>Apple 芯片或 Intel。目前只声明并测试了 macOS。</td></tr>
+      <tr><td>带 libx264 的 ffmpeg</td><td><code>brew install ffmpeg</code>，不随包附带。</td></tr>
+      <tr><td>Google Chrome</td><td>以无头模式用于渲染；也可以改装 Playwright Chromium。</td></tr>
+      <tr><td>MiniMax 账户</td><td>只在为新句子或改过的句子配音时需要，费用计入你的账户。</td></tr>
+      <tr><td>AI 模型账户</td><td>只在让 AI 编排画面时需要。由你自己配置，可能产生模型服务费用。</td></tr>
+    </table>
+    <h3 id="zh-limits">已知限制</h3>
+    <ul>
+      <li>竖屏保持横屏的视野，所以场景带较窄，HUD 显得偏小。竖屏专用机位在计划中。</li>
+      <li>一集 3 分钟的视频，在较新的 Mac 上渲染大约需要 5～10 分钟。</li>
+      <li>新增角色或道具属于资产变更，会影响所有集，更新一致性基线前需要你确认。</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

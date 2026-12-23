@@ -1,0 +1,4 @@
+interface:
+  display_name: "Teaching video studio"
+  short_description: "Produce, edit, restyle and archive teaching videos through the studio's video_* MCP tools."
+  default_prompt: "Use $teaching-video-studio to cut the example and summary of ep01 into a short video."

@@ -1,0 +1,27 @@
+:root { --ink: #26324a; --muted: #5d6579; --line: #ece3d4; --bg: #fff9f0; --teal: #2bb3a3; --orange: #ff8a3d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.75 "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }
+header { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1.25rem 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem; }
+header h1 { margin: 0; font-size: 1.9rem; letter-spacing: -0.02em; }
+nav a { margin-left: 0.9rem; color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--orange); }
+main { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+.language { scroll-margin-top: 1rem; }
+#en { display: none; }
+#en:target, #en:has(:target) { display: block; }
+#en:target ~ #zh, #en:has(:target) ~ #zh { display: none; }
+.lead { font-size: 1.2rem; color: var(--muted); max-width: 46rem; }
+figure { margin: 1.5rem 0; }
+figure img { display: block; width: 100%; border-radius: 16px; border: 1px solid var(--line); }
+figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.card { background: #fffdf9; border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.2rem; }
+.card h3 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+.card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+.strip img { width: 100%; border-radius: 10px; border: 1px solid var(--line); }
+ol li, ul li { margin: 0.35rem 0; }
+code { background: #f3ebdd; border-radius: 6px; padding: 0.05rem 0.35rem; font-size: 0.9em; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 0.5rem 0.4rem; text-align: left; vertical-align: top; }
+a { color: #1d7f73; }
+.toc a { margin-right: 1rem; }

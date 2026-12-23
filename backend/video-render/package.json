@@ -1,0 +1,16 @@
+{
+  "name": "video-render",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "three.js 场景确定性逐帧渲染服务（教学视频工作台）",
+  "scripts": {
+    "check": "node lib/check.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.65.2",
+    "three": "0.170.0"
+  },
+  "license": "UNLICENSED"
+}

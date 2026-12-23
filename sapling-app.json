@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "appId": "teaching-video.studio",
+  "name": "教学视频工作台 · Teaching Video Studio",
+  "version": "0.2.0",
+  "description": "Turn a narration script into a finished teaching video. Scenes are written as three.js code over a shared cast, palette and camera set, so characters stay identical in every episode. Landscape 16:9 and portrait 9:16 output with narration, music and subtitles.",
+  "kernel": "1.0.3",
+  "platforms": [
+    "macos"
+  ],
+  "entrypoints": {
+    "macos": "build.sh"
+  },
+  "license": "LicenseRef-Proprietary (application code); MIT (included Saplingagent kernel). See LICENSE.",
+  "model": "Narration uses your own MiniMax API key (MiniMax charges apply to your account). Writing scene code for a new episode uses the built-in Saplingagent chat with an AI account you configure yourself (provider charges may apply). Rendering, composing and verifying run locally without any model account. The bundled sample episode ships its script and scene code only (no generated narration or music); voice it with your own key or upload your own recordings.",
+  "permissions": [
+    "Run local loopback services (127.0.0.1) for the studio, renderer, voice, composer and style/asset library",
+    "Launch a headless Google Chrome / Chromium to render frames",
+    "Run the locally installed ffmpeg and ffprobe",
+    "Read and write episode, edit, style and asset-snapshot data under data/video-studio/ and logs under logs/ in the project folder",
+    "Restoring an asset snapshot rewrites the modeling source files under backend/video-render/scene/ (a backup snapshot is saved first)",
+    "Store your MiniMax API key in local-secrets/api-keys/ inside the project folder (never uploaded or shown)",
+    "Send narration text to MiniMax (api.minimax.io) when you run the voice step",
+    "The built-in AI chat runs with Saplingagent Full Access as the current OS user"
+  ],
+  "features": [
+    "Lesson-structure templates: five-part (question, concept, example, misconception, summary), explain-and-practise, experiment demo, review-and-quiz, plus your own custom structures",
+    "One-click pipeline: voice, timeline, render, compose, verify",
+    "Landscape 16:9 (1920×1080) and portrait 9:16 (1080×1920) output, with a dedicated portrait camera and per-format review on the Edit page",
+    "Consistent characters and style across episodes from shared three.js assets",
+    "Resumable deterministic frame rendering; subtitle settings (size, position, outline, box, bilingual, burned in or a switchable track) with SRT and VTT export",
+    "Automatic checks: resolution, frame count, duration, audio-video sync, loudness, music, subtitle timing and burned-in subtitle pixels",
+    "Scene-code rules and consistency check (asset fingerprints, frame reproduction, identical hosts)",
+    "Video editing: cut exported episodes into clips, trim, change speed and volume, reorder, split, crossfade or fade through black, fade in/out, export MP4 with remapped SRT and a cover frame",
+    "Style library: four built-in looks plus custom styles (palette, lighting, font, subtitles) with inheritance and thumbnail preview; switch an episode's style without changing any model",
+    "Asset library: catalog and thumbnails of every modeled character and prop, manual and automatic snapshots of all modeling source, diff, view source and restore with an automatic backup",
+    "AI access: every studio interface is available to the built-in AI through 49 video_* MCP tools",
+    "One-click episode: from a topic to all stills ready for review through the built-in AI, with step-by-step progress",
+    "Chinese and English interface"
+  ]
+}

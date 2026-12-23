@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品定位（草案）· three.js 代码驱动视频生成</title>
+<style>
+  :root { --ink:#26324A; --muted:#5b6578; --line:#e4e7ee; --bg:#fbfaf7; --accent:#2BB3A3; --warn:#c2410c; --card:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.75 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-size: 30px; line-height:1.3; margin: 0 0 8px; }
+  h2 { font-size: 21px; margin: 44px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .status { display:inline-block; padding:2px 10px; border-radius:999px; background:#fff4e5; color:var(--warn); font-size:13px; font-weight:600; margin-right:8px; }
+  .hero { background: var(--card); border:1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 20px 24px; margin: 24px 0; }
+  .hero p { margin: 4px 0; }
+  .hero .big { font-size: 20px; font-weight: 700; }
+  table { width:100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f4f7; font-weight: 600; }
+  td.us { background: #effaf8; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 14px; margin: 12px 0; }
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card h3 { margin-top: 0; }
+  .note { color: var(--muted); font-size: 14px; }
+  code { background:#eef0f4; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+  a { color: #1f6feb; }
+</style>
+</head>
+<body>
+<main>
+
+<p><span class="status">草案 · 待确认</span><span class="meta">TASK-20261207-001 · 2026-12-07 · 依据现有模板与当日市场调研</span></p>
+<h1>产品定位：three.js 代码驱动的系列化教学视频生成</h1>
+
+<div class="hero">
+  <p class="big">脚本进，成片出；同一套角色，每一集都一样。</p>
+  <p>面向需要<strong>成系列、讲得准、长期迭代</strong>的教学与讲解视频团队：用代码建模和确定性渲染替代视频扩散模型，让角色、道具、风格跨集<strong>可证明一致</strong>，让动画精确挂在旁白的词上。</p>
+</div>
+
+<h2>1. 要解决的问题</h2>
+<ol>
+  <li><strong>AI 视频模型做不了系列课</strong>：参考图只能让角色"大致像"，跨镜头、跨集会漂移；画面里的文字、数字、步骤容易出错；重新生成往往整段变化，没法只改一处。</li>
+  <li><strong>传统动画做系列课太贵</strong>：每集都要建模、K 帧、剪辑，改一句旁白就要返工。</li>
+  <li><strong>现有代码视频工具不管"系列一致"</strong>：Remotion、Manim 类工具和"一句话生成动效"产品解决单条视频，不提供跨集的资产、风格和结构约束，也不校验。</li>
+</ol>
+
+<h2>2. 目标用户</h2>
+<div class="grid">
+  <div class="card"><h3>首要：课程与教培团队</h3>K12 / 职教 / 科普课程，按"季"出片，同一主角讲 8–30 集，对内容准确和风格统一要求高。</div>
+  <div class="card"><h3>次要：企业培训与产品讲解</h3>制度、流程、产品原理讲解，需要品牌风格固定、内容频繁更新。</div>
+  <div class="card"><h3>次要：科普自媒体</h3>固定 IP 角色的知识类系列短片，需要稳定产量。</div>
+</div>
+<p class="note">不面向：写实剧情、真人风格、复杂表演、营销类一次性动效。这些场景直接用 AI 视频模型或传统制作更合适。</p>
+
+<h2>3. 核心价值</h2>
+<div class="grid">
+  <div class="card"><h3>一致性可证明</h3>风格令牌唯一来源、资产注册表 + 渲染指纹、跨集像素比对、静态规则拦截。不是"看起来像"，而是能出校验报告。</div>
+  <div class="card"><h3>内容精确</h3>文字、数字、流程由代码绘制，不会乱码、不会编造；动作挂在旁白的词上，改稿后自动重新对齐。</div>
+  <div class="card"><h3>可复现、可局部修改</h3>画面是帧号的纯函数：分段渲染、断点续渲、只重渲改动的那一段。</div>
+  <div class="card"><h3>LLM 写编排，规则兜底</h3>LLM 只写"这一集讲什么、怎么动"，不碰颜色、材质、灯光、相机；输出必须过校验，再用抽帧视觉审阅自动修正。</div>
+</div>
+
+<h2>4. 竞品与差异</h2>
+<table>
+  <tr><th>方案</th><th>擅长</th><th>与本产品的差距</th></tr>
+  <tr><td>AI 视频模型（Kling / Seedance / Veo / Wan 等）</td><td>写实质感、自然动作</td><td>角色跨镜头漂移、文字与逻辑不可靠、不可局部修改、按秒计费</td></tr>
+  <tr><td>Remotion（+ <code>@remotion/three</code>）</td><td>通用代码视频框架，云端渲染，官方 LLM 提示词</td><td>是底层框架，不提供资产体系、一致性校验和教学结构；有商业授权门槛</td></tr>
+  <tr><td>Motion Canvas / Revideo</td><td>2D 代码动画，Revideo 开源（MIT）带渲染 API</td><td>三维能力弱，无系列化约束</td></tr>
+  <tr><td>Higgsfield Vibe Motion、HeyGen、OpusClip 等</td><td>一句话生成短动效</td><td>面向单条动效，帧级控制弱，不保证跨集一致</td></tr>
+  <tr><td>TheoremExplainAgent 等 Manim Agent</td><td>数学 / 物理讲解视频自动生成</td><td>2D 数学图形为主，无固定角色与三维场景；代码错误率是主要问题</td></tr>
+  <tr><td>Skitwright（three.js 论坛 2026-11）</td><td>three.js + 配音驱动的固定角色竖屏短剧</td><td>定位娱乐短剧；用现成 CC0 GLB 素材包；未见一致性校验与教学结构；尚未开源或公开授权</td></tr>
+  <tr><td class="us"><strong>本产品</strong></td><td class="us">系列化教学视频：三维固定角色 + 教学五段式 + 可证明一致 + LLM 受约束编排</td><td class="us">画面表现力有上限（卡通简模风格）；新资产需要建模</td></tr>
+</table>
+<p class="note">直接同类目前只发现 Skitwright，说明方向成立但已有人进入；教育垂直方向未见成熟 three.js 产品。国内市场尚未调研。</p>
+
+<h2>5. 产品形态</h2>
+<ol>
+  <li><strong>出片管线</strong>：脚本 → TTS（实测时长）→ 时间线 → 逐帧渲染 → 合成 → 成片校验（基于现有模板通用化）。</li>
+  <li><strong>一致性引擎</strong>：风格令牌、资产注册表与指纹、共用模块、AST 级规则检查、像素校验。</li>
+  <li><strong>LLM 编排器</strong>：脚本 + 资产清单 → 分集编排代码 → 校验 → 抽帧视觉审阅 → 修改。</li>
+  <li><strong>资产库</strong>：代码建模 + 受风格令牌约束的 GLB 导入，每个资产带转面图与指纹。</li>
+  <li><strong>预览与微调</strong>：抽帧预览、按段重渲；后续可加时间轴编辑器（参考 Theatre.js）。</li>
+</ol>
+
+<h2>6. 明确不做</h2>
+<ul>
+  <li>写实人物与复杂表演；自研 TTS 或配乐模型；通用剪辑器。</li>
+  <li>扩散模型风格化：列为第 4 阶段的可选方向，不进入 MVP，需另行批准。</li>
+</ul>
+
+<h2>7. 路线图（建议）</h2>
+<table>
+  <tr><th>阶段</th><th>内容</th><th>完成标志</th></tr>
+  <tr><td>1. 模板通用化</td><td>把第 1 集工程拆成可复用引擎；TTS / 配乐接口可替换；规则检查升级为 AST</td><td>换一份脚本即可出第 2 集，校验全过</td></tr>
+  <tr><td>2. LLM 编排</td><td>LLM 生成编排代码 + 校验 + 抽帧审阅闭环</td><td>不手写编排，出一集 3 分钟以上成片（MVP 验收）</td></tr>
+  <tr><td>3. 资产扩展</td><td>GLB 导入与风格约束、资产转面图、资产生产流程</td><td>8 集所需新增资产齐全</td></tr>
+  <tr><td>4. 可选风格层</td><td>three.js 姿态 / 深度 + 参考图 → 扩散模型风格化（如 Wan-Animate / VACE）</td><td>需另行立项与批准</td></tr>
+</table>
+
+<h2>8. 风险与待决问题</h2>
+<ul>
+  <li><strong>表现力上限</strong>：简模卡通风格可能限制客户范围。</li>
+  <li><strong>LLM 空间推理弱</strong>：穿插、出画、遮挡错误需要视觉审阅闭环兜底，效果未验证。</li>
+  <li><strong>渲染成本</strong>：无 GPU 时 1080p 约 0.6 秒/帧，需 GPU 或分布式渲染。</li>
+  <li><strong>竞争</strong>：Skitwright 已在做 three.js + Agent 工具包。</li>
+  <li><strong>待用户决定</strong>：目标用户优先级；交付形态（本地 CLI / 桌面 / 云服务）；开源或商业授权；渲染层是否迁移 Remotion；是否支持竖屏。</li>
+</ul>
+
+<h2>9. 调研来源</h2>
+<ul class="note">
+  <li><a href="https://remotion.dev/docs/three">Remotion：@remotion/three</a>、<a href="https://www.remotion.dev/docs/ai/ai-saas-template">Remotion：AI SaaS 模板</a></li>
+  <li><a href="https://github.com/redotvideo/revideo">Revideo（GitHub）</a></li>
+  <li><a href="https://www.theatrejs.com/docs/0.5/getting-started/with-three-js">Theatre.js with three.js</a></li>
+  <li><a href="https://siliconangle.com/2026/02/05/higgsfield-launches-vibe-editor-creating-motion-graphics/">SiliconANGLE：Higgsfield vibe editor</a></li>
+  <li><a href="https://arxiv.org/html/2502.19400v2">TheoremExplainAgent（arXiv 2502.19400）</a></li>
+  <li><a href="https://discourse.threejs.org/t/script-in-vertical-episode-out-a-three-js-renderer-for-recurring-character-shorts/96760">three.js 论坛：Script in, vertical episode out（Skitwright）</a></li>
+  <li>最后核对日期：2026-12-07。商业产品细节仅依据公开介绍，未实测。</li>
+</ul>
+
+</main>
+</body>
+</html>

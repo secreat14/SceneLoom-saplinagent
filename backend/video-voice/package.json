@@ -1,0 +1,11 @@
+{
+  "name": "video-voice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "description": "Teaching video studio service: video-voice",
+  "main": "server.mjs",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=20" }
+}

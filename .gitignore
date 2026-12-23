@@ -1,0 +1,43 @@
+selfdata.json
+local-secrets/
+.secrets/
+secrets/
+.worktrees/
+.cache/
+.claude/settings.local.json
+CLAUDE.local.md
+logs/
+*.log
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+node_modules/
+.venv/
+docker-images/
+*.tar
+dist/
+build/
+.DS_Store
+
+data/
+snapshots/
+.runtime/
+
+# Customer-generated project identity and native launchers
+config/project.json
+config/project-icon.png
+/*.app/
+/*.exe
+
+# Customer UI language preference
+config/ui-language.json
+config/.ui-language-*.tmp
+
+# Teaching Video Studio
+backend/video-render/scene/engine/episodes.gen.js
+config/video-voice.json
+course-video-project.zip
+ep01_full.mp4

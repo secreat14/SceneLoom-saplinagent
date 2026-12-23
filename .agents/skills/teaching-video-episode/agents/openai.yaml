@@ -1,0 +1,4 @@
+interface:
+  display_name: "Teaching video episode"
+  short_description: "Write and check the three.js scene code for one teaching-video episode using the shared characters, palette and cameras."
+  default_prompt: "Use $teaching-video-episode to write the scene for ep02."

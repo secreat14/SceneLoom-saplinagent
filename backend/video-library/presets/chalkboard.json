@@ -1,0 +1,34 @@
+{
+  "id": "chalkboard",
+  "name": "黑板课堂",
+  "description": "墨绿黑板色背景、粉笔白文字，适合数学与语文课。",
+  "base": "classroom-warm",
+  "palette": {
+    "bgTop": "#2F4A3E",
+    "bgBottom": "#22382F",
+    "floor": "#8A6A4C",
+    "ink": "#22382F",
+    "white": "#FBFAF4",
+    "shell": "#F1EDE1",
+    "shellShade": "#C9C2AE",
+    "yellow": "#F7DC6F",
+    "orange": "#F5A25D",
+    "screen": "#1C2B24",
+    "screenGlow": "#BFF7D8"
+  },
+  "light": {
+    "hemi": {
+      "sky": "#FFFFFF",
+      "ground": "#5A7A6A",
+      "intensity": 2.2
+    },
+    "fill": {
+      "color": "#D8F0E2",
+      "intensity": 0.55
+    }
+  },
+  "subtitle": {
+    "primary": "#FBFAF4",
+    "outline": "#22382F"
+  }
+}

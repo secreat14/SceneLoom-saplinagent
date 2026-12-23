@@ -1,0 +1,73 @@
+教学视频工作台 · Teaching Video Studio — 许可说明 / License
+
+本源码包由两部分组成，适用不同许可。
+This source package has two parts under different licenses.
+
+==============================================================================
+第一部分 / Part 1 — 应用自有部分：商业授权（专有）
+Application-owned parts: commercial, proprietary license
+==============================================================================
+
+Copyright (c) 2026 [版权所有者 / Copyright holder — 待填写 / TO BE FILLED]. All rights reserved.
+
+适用范围 / Scope (the "Application Code"):
+  backend/video-studio/          backend/video-render/（scene/ 与 lib/，不含 node_modules）
+  backend/video-voice/           backend/video-compose/
+  backend/video-library/         backend/mcp-runtime/video-tools.mjs
+  backend/agent-runtime/video-proxy.mjs
+  front/features/teaching-video/
+  contracts/video-episode.mjs    contracts/video-service.mjs
+  contracts/video-style.mjs      contracts/video-edit.mjs
+  .agents/skills/teaching-video-episode/  .agents/skills/teaching-video-studio/
+  readme.html  preview/  sapling-app.json  build.sh  README.md
+  docs/positioning.html
+  以及本应用新增的分集脚本、配音样例与配乐样例（backend/video-studio/samples/）
+  and the episode scripts, sample narration and sample music added by this application.
+
+1. 授权：在您依照购买时的条款（例如应用商店的授权）合法取得本应用后，许可方授予您一项非独占、不可转让、不可再许可的许可，允许您在自己拥有或控制的设备上安装和运行本应用，并按需修改源码供自己使用。
+   Grant: after you lawfully obtain this application under the terms of your purchase (for example a store entitlement), the licensor grants you a non-exclusive, non-transferable, non-sublicensable license to install and run it on devices you own or control, and to modify the source for your own use.
+2. 限制：未经许可方书面同意，不得再分发、出售、出租、再许可或公开发布应用自有部分及其修改版本，也不得将其作为与本应用竞争的产品提供。
+   Restrictions: without the licensor's written consent you may not redistribute, sell, rent, sublicense or publicly publish the Application Code or modified versions of it, or offer it as a competing product.
+3. 您的作品：您用本应用制作的视频、脚本和画面代码归您所有，您可以自由使用，包括商业用途。
+   Your output: videos, scripts and scene code you create with this application belong to you, and you may use them freely, including commercially.
+4. 免责：本应用按"现状"提供，不附带任何明示或默示的担保。在法律允许的最大范围内，许可方不对使用本应用造成的任何损失承担责任。
+   Disclaimer: provided "AS IS", without warranty of any kind. To the maximum extent permitted by law, the licensor is not liable for any damages arising from its use.
+5. 第三方服务：配音使用您自己的 MiniMax 账户，费用和条款由 MiniMax 决定。可选的 AI 对话使用您自己配置的模型账户。
+   Third-party services: narration uses your own MiniMax account under its own terms and charges; the optional AI chat uses the model account you configure.
+
+==============================================================================
+第二部分 / Part 2 — Saplingagent 内核与基线文件：MIT
+Saplingagent kernel and baseline files: MIT
+==============================================================================
+
+除第一部分列出的文件外，本包中其余源自 Saplingagent 的文件（包括 kernel/、Saplingagent.sh、install.sh、rules/、front/ 与 backend/ 中的基线服务，以及基线文档）继续适用下列 MIT 许可。按要求保留其版权声明与上游仓库地址。全文副本另见 licenses/Saplingagent-MIT.txt，补充说明见 NOTICE。
+All other files that originate from Saplingagent (including kernel/, Saplingagent.sh, install.sh, rules/, the baseline services in front/ and backend/, and baseline documentation) remain under the MIT license below. Its copyright notice and upstream URL are retained as required. A full copy is in licenses/Saplingagent-MIT.txt; see also NOTICE.
+
+MIT License
+
+Copyright (c) 2026 extendmachine and Saplingagent contributors (https://github.com/extendmachine/Saplingagent)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+第三方组件 / Third-party components
+==============================================================================
+
+three.js（MIT）、Playwright（Apache-2.0）、esbuild（MIT）以及其他依赖，各自适用自己的许可，见 THIRD_PARTY_NOTICES.md 与各依赖目录中的 LICENSE 文件。ffmpeg 与 Google Chrome 不随本包分发，需要用户自行安装。
+three.js (MIT), Playwright (Apache-2.0), esbuild (MIT) and other dependencies keep their own licenses; see THIRD_PARTY_NOTICES.md and each dependency's LICENSE. ffmpeg and Google Chrome are not distributed with this package and are installed by the user.
