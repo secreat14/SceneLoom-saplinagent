@@ -1,0 +1,44 @@
+ai视频工作台 · AI Video Studio（macOS arm64 安装包 v__VERSION__）
+==========================================================================
+
+一、安装步骤（不用装 Homebrew、ffmpeg 或 Python）
+1. 双击本镜像里的「安装 ai视频工作台.app」。
+   - 本软件没有苹果开发者签名，第一次打开会被 macOS 拦下。这时先点“完成”，再打开
+     “系统设置 → 隐私与安全性”，拉到下面点“仍要打开”。
+     （macOS 14 及更早：也可以按住 Control 点它 → 选“打开”。）
+2. 在弹出的终端窗口里按回车开始安装（不需要管理员密码，程序约 __SIZE__ GB）。
+3. 装完后打开「~/Applications/ai视频工作台.app」，浏览器会自动打开工作台页面。
+
+二、声音克隆模型（不在安装包里，要用时再下载）
+- 模型名称：VoxCPM2（openbmb/VoxCPM2，OpenBMB 出品，Apache-2.0 许可）
+- 模型地址：https://huggingface.co/openbmb/VoxCPM2
+            https://modelscope.cn/models/OpenBMB/VoxCPM2 （国内可直接访问）
+- 下载方法：打开应用 → 素材库 → 音色素材 → 点「一键下载」（约 5 GB）。
+  会自动选较快的地址，可以暂停，断线后接着下；下完就能用，不用手动放文件。
+- 不用声音克隆就不用下载，其他功能不受影响。
+
+三、安装包里已经带了什么
+- 应用源码、已构建的页面和全部 npm 依赖
+- Saplingagent 内核 1.0.3、Node 24.21.0、Codex 0.171.0、Go 1.27.2
+- ffmpeg / ffprobe 9.0.1（含 libx264 / aac / mp3）
+- Python 3.12.13 和声音克隆的运行环境（PyTorch / VoxCPM，不含模型）
+- 样例分集 ep01（脚本、分镜和画面代码；静帧点一下就能渲染）、36 个建模素材、风格库、一首配乐
+
+四、没有带什么
+- API Key、登录状态、Clawtask 会话、WireGuard 私钥
+- 开发者的录音、对话记录、日志、内部任务记录、私人分集和照片
+- 用 MiniMax 生成的旁白和配乐（所以样例分集要自己配音后才能出成片）
+
+五、系统要求
+- macOS 13.5 及以上，Apple Silicon（M1 或更新）
+- 渲染画面需要 Google Chrome；没有装的话，安装时会问你要不要自动下载 Chromium（约 200 MB）。
+- 声音克隆加载后约占 15 GB 内存。
+
+六、许可
+- 内置的 ffmpeg 按 GPL-3.0 分发，许可全文和源码地址在 licenses/ffmpeg/。
+- 其他组件见 THIRD_PARTY_NOTICES.md，应用本身的许可见 LICENSE。
+
+七、配置 AI、配音与卸载
+- AI 对话：打开应用后点页头 Clawtask 登录，或双击「~/Applications/ai视频工作台-数据/配置AI.command」。
+- 配音：用本机声音克隆（免费），或在配音设置里填自己的 MiniMax API Key。
+- 卸载：删除「~/Applications/ai视频工作台.app」和「~/Applications/ai视频工作台-数据」。

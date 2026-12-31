@@ -30,7 +30,7 @@ User-generated code and applications are not automatically relicensed by this pr
 
 Customer launcher compilation downloads official Go1.27.2 archives from https://go.dev/dl/ with pinned SHA256 verification. Go uses its BSD-style license; the downloaded distribution includes its LICENSE/PATENTS and remains in the customer's .runtime directory. The source package ships launcher source and checksum metadata, not a Go distribution or customer-generated executable. See kernel/launcher/REFERENCES.md.
 
-## Teaching Video Studio components (TASK-20261207-002)
+## AI Video Studio components (TASK-20261207-002)
 
 | Package | Version | License | Used by |
 | --- | --- | --- | --- |
@@ -39,3 +39,18 @@ Customer launcher compilation downloads official Go1.27.2 archives from https://
 | esbuild | 0.25.12 | MIT | backend/video-render (scene bundling) |
 
 Installed by npm from `backend/video-render/package-lock.json`; not embedded in the source package. ffmpeg/ffprobe and Google Chrome are user-installed system programs and are not distributed (ffmpeg builds with libx264 are GPL-licensed). Narration uses the user's own MiniMax account under MiniMax's terms. The sample episode in `backend/video-studio/samples/ep01/` ships its script only. Its MiniMax-generated narration and music are kept out of the distributable tree until MiniMax's redistribution terms are confirmed (see `backend/video-studio/samples/ep01/SAMPLE-MEDIA.md`).
+
+## Bundled in the macOS installer only (dmg, 2026-12-31, TASK-20261231-001)
+
+The source package and the public repository do not contain these. The macOS arm64 installer does, so that no Homebrew is needed:
+
+| Component | Version | License | Where the license text is |
+| --- | --- | --- | --- |
+| ffmpeg / ffprobe and their libraries (x264, x265, LAME and others) | 9.0.1 | GPL-3.0-or-later as built | `licenses/ffmpeg/` (`SOURCES.md` lists the source code address of every component) |
+| Python | 3.12.13 | PSF-2.0 | `.runtime/tools/python3.12/Python.framework/Versions/3.12/lib/python3.12/LICENSE.txt` |
+| Python packages for voice cloning (voxcpm, PyTorch and others) | see `backend/voice-clone/engine/requirements.lock.txt` | each package's own | `backend/voice-clone/.venv/lib/python3.12/site-packages/*.dist-info/` |
+| Node.js | 24.21.0 | MIT and others | `.runtime/tool-store/node-v24.21.0-darwin-arm64/LICENSE` |
+| Go | 1.27.2 | BSD-3-Clause | `LICENSE` in the Go folder under `.runtime/tool-store/` |
+| OpenAI Codex CLI | 0.171.0 | Apache-2.0 | https://github.com/openai/codex |
+
+The voice cloning model VoxCPM2 (OpenBMB, Apache-2.0) is **not** bundled. The app downloads it on request from the official pages https://huggingface.co/openbmb/VoxCPM2 or https://modelscope.cn/models/OpenBMB/VoxCPM2 . The installer contains no MiniMax-generated narration or music.

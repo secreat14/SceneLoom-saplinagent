@@ -1,6 +1,6 @@
-// voice-clone：本机声音克隆（VoxCPM2，Apache-2.0）。管理音色档案（参考音 + 逐字稿），按需启动 Python 引擎合成。
+// voice-clone：本机声音克隆（VoxCPM2，Apache-2.0）。管理音色档案（文字 + 照着读的录音，生成后固定），按需启动 Python 引擎合成。
 // 前端经 video-studio 的 /voice-clone/* 转发访问；video-voice 配音时遇到 clone:<音色> 调 POST /synthesize。接口见 CONTRACT.md。
-// TASK-20261216-001。不联网合成；安装引擎时只从 PyPI 与 Hugging Face 官方仓库下载。
+// TASK-20261216-001。不联网合成；一键下载时只从 PyPI 和 OpenBMB 的官方模型仓库（Hugging Face、ModelScope）下载。
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -45,19 +45,17 @@ function trimOutputs() {
   } catch { /* 目录还没有 */ }
 }
 
-/** 用一个音色合成一段文字，返回 outputs/ 里的 WAV。有逐字稿用“极致克隆”（参考音续写），没有用“普通克隆”（只参考音色） */
+/** 用一个已生成的音色合成一段文字，返回 outputs/ 里的 WAV。只用“极致克隆”：录音 + 一字不差的文字，接着往下说（2026-12-23） */
 async function speak(profileId, text, speed, signal) {
-  const p = PR.readProfile(profileId);
-  if (!p.reference) throw new ServiceError('REFERENCE_MISSING', '音色“' + p.name + '”还没有参考录音：请先在“声音克隆”页录一段或上传', 409);
+  const p = PR.readFixed(profileId);
   const st = engineStatus();
-  if (!st.ready) throw new ServiceError('ENGINE_NOT_INSTALLED', '声音克隆引擎还没安装好：请在“声音克隆”页点“安装引擎”', 409);
+  if (!st.ready) throw new ServiceError('ENGINE_NOT_INSTALLED', '声音克隆模型还没下载：请在“素材库 → 音色素材”里点“一键下载”', 409);
   const ref = PR.referenceFile(p.id);
-  const ultimate = !!p.text;
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const base = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+$/, '').replace('T', '-') + '-' + p.id + '-' + crypto.randomBytes(3).toString('hex');
   const raw = path.join(OUT_DIR, '.' + base + '.raw.wav');
   const final = path.join(OUT_DIR, base + '.wav');
-  const r = await engine.synth({ text, out: raw, reference_wav: ref, prompt_wav: ultimate ? ref : null, prompt_text: ultimate ? p.text : null, cfg: CFG, steps: STEPS }, signal);
+  const r = await engine.synth({ text, out: raw, reference_wav: ref, prompt_wav: ref, prompt_text: p.text, cfg: CFG, steps: STEPS }, signal);
   try {
     if (speed !== 1) execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', raw, '-af', 'atempo=' + speed, '-c:a', 'pcm_s16le', final], { timeout: 120000 });
     else fs.renameSync(raw, final);
@@ -65,8 +63,8 @@ async function speak(profileId, text, speed, signal) {
   if (signal?.aborted) { fs.rmSync(final, { force: true }); throw Object.assign(new Error('已取消'), { code: 'CANCELLED' }); }
   const dur = Math.round(probe(final) * 1000) / 1000;
   trimOutputs();
-  logger.info('合成完成', { profile: p.id, chars: [...text].length, dur, seconds: r.seconds, mode: ultimate ? 'ultimate' : 'reference' });
-  return { abs: final, name: path.basename(final), dur, seconds: r.seconds, mode: ultimate ? 'ultimate' : 'reference', speed, profile: p.id };
+  logger.info('合成完成', { profile: p.id, chars: [...text].length, dur, seconds: r.seconds, mode: 'ultimate' });
+  return { abs: final, name: path.basename(final), dur, seconds: r.seconds, mode: 'ultimate', speed, profile: p.id };
 }
 
 function publicStatus() {
@@ -103,9 +101,11 @@ startService({
     ['GET', /^\/profiles\/([^/]+)$/, (req, res, m) => PR.getProfile(m[1])],
     ['PATCH', /^\/profiles\/([^/]+)$/, async (req, res, m) => PR.updateProfile(m[1], await readJson(req, 64 * 1024))],
     ['DELETE', /^\/profiles\/([^/]+)$/, (req, res, m) => PR.deleteProfile(m[1])],
-    // 参考音：请求体就是音频文件本身（上传的文件或浏览器录音）
+    // 录音：请求体就是音频文件本身（浏览器录音或上传的文件）。要先保存文字；生成以后不能再换
     ['POST', /^\/profiles\/([^/]+)\/reference$/, async (req, res, m, url) => PR.saveReference(PR.needProfileId(m[1]), req, url.searchParams.get('name') || '', logger)],
     ['GET', /^\/profiles\/([^/]+)\/reference$/, (req, res, m) => { PR.readProfile(m[1]); return serveFile(req, res, PR.referenceFile(m[1])); }],
+    // 生成：文字和录音定为固定版本，以后不再修改
+    ['POST', /^\/profiles\/([^/]+)\/generate$/, (req, res, m) => PR.generateProfile(m[1], logger)],
     // 页面试听：异步任务，结果是 outputs/ 里的文件名
     ['POST', '/jobs/speak', async (req) => {
       const b = await readJson(req, 64 * 1024);
@@ -113,14 +113,13 @@ startService({
       const text = needText(b.text);
       const speed = needSpeed(b.speed);
       // 能马上判断的问题直接报错，不开任务
-      const p = PR.readProfile(profile);
-      if (!p.reference) throw new ServiceError('REFERENCE_MISSING', '音色“' + p.name + '”还没有参考录音：请先录一段或上传', 409);
-      if (!engineStatus().ready) throw new ServiceError('ENGINE_NOT_INSTALLED', '声音克隆引擎还没安装好：请先点“安装引擎”', 409);
+      PR.readFixed(profile);
+      if (!engineStatus().ready) throw new ServiceError('ENGINE_NOT_INSTALLED', '声音克隆模型还没下载：请先点“一键下载”', 409);
       return jobs.start('speak', { profile, chars: [...text].length, speed }, async (ctx) => {
         if (engine.status().state !== 'ready' && engine.status().state !== 'busy') ctx.log('加载模型（第一次可能要 1–2 分钟）…');
         ctx.log('合成 ' + [...text].length + ' 字');
         const r = await speak(profile, text, speed, ctx.signal);
-        ctx.log('完成：' + r.dur.toFixed(2) + ' 秒音频，用时 ' + (r.seconds ?? '?') + ' 秒（' + (r.mode === 'ultimate' ? '极致克隆' : '普通克隆') + '）');
+        ctx.log('完成：' + r.dur.toFixed(2) + ' 秒音频，用时 ' + (r.seconds ?? '?') + ' 秒');
         return { file: r.name, dur: r.dur, seconds: r.seconds, mode: r.mode, speed: r.speed, profile };
       });
     }],

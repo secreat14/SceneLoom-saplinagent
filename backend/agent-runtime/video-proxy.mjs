@@ -1,4 +1,4 @@
-// 教学视频工作台的同源代理：浏览器 /api/video/* → video-studio（去掉 /api/video 前缀）。
+// ai视频工作台的同源代理：浏览器 /api/video/* → video-studio（去掉 /api/video 前缀）。
 // 网关只把 /api/* 交给 Agent，所以业务服务经这里暴露给前端。原样转发方法、Range、请求体与响应流（视频可拖动播放）。
 import http from 'node:http';
 

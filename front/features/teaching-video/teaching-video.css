@@ -1,4 +1,4 @@
-/* 教学视频工作台。配色沿用视频调色板（style/tokens.js）的暖底与墨色。 */
+/* ai视频工作台。配色沿用视频调色板（style/tokens.js）的暖底与墨色。 */
 .tv-root { --tv-ink: #26324a; --tv-muted: #6d7488; --tv-line: #ece3d4; --tv-bg: #fff9f0; --tv-card: #fffdf9; --tv-teal: #2bb3a3; --tv-orange: #ff8a3d; --tv-red: #d9534f; --tv-green: #3fae68;
   container-type: inline-size; max-width: 1180px; margin: 0 auto; padding: 28px 24px 120px; color: var(--tv-ink); font: 14px/1.6 "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }
 .tv-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
@@ -11,8 +11,8 @@
 .tv-chip.is-ok i { background: var(--tv-green); }
 .tv-chip.is-bad i { background: var(--tv-red); }
 .tv-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
-@container (max-width: 760px) { .tv-layout { grid-template-columns: 1fr; } .tv-list { position: static; } }
 .tv-list { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 6px; }
+@container (max-width: 760px) { .tv-layout { grid-template-columns: 1fr; } .tv-list { position: static; } }
 .tv-list h2, .tv-card h2 { margin: 0 0 6px; font-size: 15px; }
 .tv-ep { display: flex; align-items: center; gap: 10px; width: 100%; border: 1px solid transparent; border-radius: 12px; padding: 8px 10px; background: transparent; text-align: left; color: var(--tv-ink); cursor: pointer; }
 .tv-ep:hover { background: var(--tv-bg); }
@@ -131,8 +131,8 @@ pre.tv-code { max-height: 360px; overflow: auto; border-radius: 10px; padding: 1
 .tv-sb-wide { grid-column: 1 / -1; }
 .tv-sb-brief .tv-row { margin: 0; }
 .tv-sb { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
-@container (max-width: 820px) { .tv-sb { grid-template-columns: 1fr; } .tv-sb-list { position: static; max-height: none; } .tv-sb-brief, .tv-sb-fields { grid-template-columns: 1fr; } }
 .tv-sb-list { position: sticky; top: 12px; max-height: calc(100vh - 40px); overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+@container (max-width: 820px) { .tv-sb { grid-template-columns: 1fr; } .tv-sb-list { position: static; max-height: none; } .tv-sb-brief, .tv-sb-fields { grid-template-columns: 1fr; } }
 .tv-sb-list h2 { margin: 0 0 4px; font-size: 15px; }
 .tv-root .tv-sb-shot { display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 4px; border: 1px solid transparent; border-radius: 11px; padding: 7px 9px; background: transparent; text-align: left; }
 .tv-root .tv-sb-shot:hover { background: var(--tv-bg); }
@@ -506,13 +506,17 @@ video.tv-sb-final.is-portrait { height: 560px; }
 .tv-vc { display: flex; flex-direction: column; gap: 16px; }
 .tv-vc-engine .tv-card-head { margin-bottom: 4px; }
 .tv-vc-engine .tv-card-head h2 { font-size: 17px; }
+.tv-vc-model { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 8px 0; font-size: 13px; }
+.tv-vc-model dt { color: var(--tv-muted); }
+.tv-vc-model dd { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; overflow-wrap: anywhere; }
+.tv-vc-dl { margin: 10px 0; }
+.tv-vc-dl .tv-row { margin-top: 6px; }
 .tv-vc-step { border-top: 1px solid var(--tv-line); padding-top: 14px; margin-top: 14px; }
 .tv-vc-step h3 { margin: 0 0 4px; font-size: 15px; }
 .tv-vc-step h3 small { font-weight: 400; }
 .tv-vc-tips { margin: 6px 0 10px; padding-left: 18px; color: var(--tv-muted); font-size: 12px; columns: 2; column-gap: 28px; }
 @container (max-width: 760px) { .tv-vc-tips { columns: 1; } }
 .tv-vc-prompt { border: 1px dashed #d8ccb8; border-radius: 12px; padding: 10px 12px; background: var(--tv-bg); }
-.tv-vc-prompt small { color: var(--tv-muted); }
 .tv-vc-prompt p { margin: 4px 0 8px; font-size: 16px; line-height: 1.8; }
 .tv-root .tv-vc-rec { border-color: var(--tv-red); background: var(--tv-red); }
 .tv-vc-file input { display: none; }
@@ -522,6 +526,11 @@ video.tv-sb-final.is-portrait { height: 560px; }
 .tv-vc textarea { box-sizing: border-box; width: 100%; min-height: 72px; resize: vertical; }
 .tv-vc audio { height: 36px; max-width: 100%; }
 .tv-vc select { max-width: 100%; }
+/* 2026-12-23 TASK-20261223-001：写文字 → 录音 → 生成 */
+.tv-vc-warn { color: var(--tv-red); font-size: 12px; }
+.tv-vc-prompt + audio { display: block; margin-top: 10px; }
+.tv-tag.is-fixed { margin-left: 0; background: #e3f5e9; color: #1d7a43; font-size: 12px; }
+.tv-vc-step .tv-row { margin-top: 8px; }
 .tv-vc-speed { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--tv-muted); }
 .tv-vc-results { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 0; }
 .tv-vc-results li { display: flex; flex-direction: column; gap: 2px; }

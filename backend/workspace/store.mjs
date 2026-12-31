@@ -3,7 +3,7 @@ import { constants } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { attachmentIds, attachmentSummary } from '../../contracts/attachments.mjs';
-import { ENGINE_IDS } from '../../kernel/engines/providers/contract.mjs';
+import { APP_ENGINE_IDS } from '../agent-runtime/providers/contract.mjs';
 
 export class WorkspaceError extends Error {
   constructor(code, message, status = 400) { super(message); this.code = code; this.status = status; }
@@ -18,7 +18,7 @@ const validId = (id) => {
   return id;
 };
 const engine = (value) => {
-  if (!ENGINE_IDS.includes(value)) fail('engine must be a supported conversation engine');
+  if (!APP_ENGINE_IDS.includes(value)) fail('engine must be a supported conversation engine');
   return value;
 };
 const providerId = (value) => value === null ? null : text(value, 'providerId', 160);

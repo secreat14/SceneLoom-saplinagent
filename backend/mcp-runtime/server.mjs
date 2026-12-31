@@ -333,7 +333,7 @@ export function createSeedServer(options = {}) {
     };
   }, { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false });
 
-  // 教学视频工作台：video_* 工具覆盖 video-studio 的全部接口（经 agent-runtime /api/video 代理）
+  // ai视频工作台：video_* 工具覆盖 video-studio 的全部接口（经 agent-runtime /api/video 代理）
   registerVideoTools({ tool, request, z });
 
   return server;

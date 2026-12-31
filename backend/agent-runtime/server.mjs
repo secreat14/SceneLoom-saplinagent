@@ -24,10 +24,12 @@ import { permissions, threadPermissions, permissionConfigArgs, automaticApproval
 import { createTurnProgress, turnTiming } from '../../kernel/engines/turn-progress.mjs';
 import { checkoutGitVersion, commitGitVersion, GitVersionError, nameGitVersion, readGitVersion, switchGitBranch } from './git-versions.mjs';
 import { isVideoRoute, proxyVideo } from './video-proxy.mjs';
+import { isClawtaskRoute, proxyClawtask } from './clawtask-proxy.mjs';
 import { ClaudeProvider } from '../../kernel/engines/providers/claude.mjs';
 import { OpenCodeProvider } from '../../kernel/engines/providers/opencode.mjs';
 import { GrokProvider } from '../../kernel/engines/providers/grok.mjs';
-import { ENGINE_IDS, assertSessionSelection, validateEngineSelection } from '../../kernel/engines/providers/contract.mjs';
+import { ClawtaskProvider } from './providers/clawtask.mjs';
+import { APP_ENGINE_IDS, ENGINE_CLAWTASK, CLAWTASK_MODEL_ID, CLAWTASK_PROVIDER_ID, assertSessionSelection, validateEngineSelection } from './providers/contract.mjs';
 import { readCodexModels, defaultCodexModel, selectCodexModel, reportedModel } from '../../kernel/engines/codex-models.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -104,7 +106,7 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
   }
   const publicAttachment = value => ({ ...attachmentSummary(value), url: `/api/attachments/${value.id}/content` });
   const imageInputs = run => Promise.all((run.attachments || []).filter(value => value.kind === 'image').map(async value => ({ ...value, data: (await ws(`/attachments/${value.id}/data`)).data })));
-  let rpc, startup, openCodeStartup, claudeStartup, grokStartup, shutdown, closing = false, gitSwitching = false, pendingChats = 0, lastStart = 0;
+  let rpc, startup, openCodeStartup, claudeStartup, grokStartup, clawtaskStartup, shutdown, closing = false, gitSwitching = false, pendingChats = 0, lastStart = 0;
   const connections = await readConnections(root);
   const selectedConnection = connections.profiles.find(p => p.id === connections.activeId);
   const configuredSelection = defaultSelection(connections);
@@ -120,6 +122,9 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
   let grokStatus = { id: 'grok', label: 'Grok Build', ready: false, authenticated: false, providers: [],
     error: grokConfigured ? null : 'Import a Grok Build login in AI settings.',
     errorCode: grokConfigured ? null : 'GROK_AUTH_REQUIRED' };
+  let clawtaskStatus = { id: ENGINE_CLAWTASK, label: 'Clawtask 中转站', ready: false, authenticated: false, model: CLAWTASK_MODEL_ID, providers: [],
+    error: '请先登录 Clawtask 账号并连接 VPN。',
+    errorCode: 'AUTH_REQUIRED' };
   const active = new Map(), threads = new Map(), resumed = new Map(), subscribers = new Map(), approvals = new Map(), requestSessions = new Map(), dirtySessions = new Map(), titleWrites = new Map(), switchingSessions = new Set();
   const recovery = await terminalRecovery(root);
   const repairs = new Map();
@@ -134,7 +139,7 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
   let codexModels = [], modelCatalogLoading;
   const modelState = { modelSelection: apiModel ? 'api' : 'account', requestedModel: apiModel || config.preferredModel || null, defaultModelId: apiModel, modelWarning: null, modelCatalogError: null };
   const currentRun = run => !run.finished && run.session && active.get(run.session.id) === run;
-  const taskModel = run => run.session.engine === 'grok' ? 'account default' : run.codexChoice?.model || run.session.modelId || status.model;
+  const taskModel = run => run.session.engine === 'grok' ? 'account default' : run.session.engine === ENGINE_CLAWTASK ? CLAWTASK_MODEL_ID : run.codexChoice?.model || run.session.modelId || status.model;
   const publicSession = session => {
     const run = active.get(session.id);
     const damaged = recovery.damaged.has(session.id) ? { running:false, activeRequestId:null,
@@ -401,6 +406,7 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
   });
   const claude = new ClaudeProviderClass({ root, mcpEnv: sharedMcpEnv, instructions, onEvent: providerEvent });
   const grok = new GrokProviderClass({ root, mcpEnv: sharedMcpEnv, instructions, onEvent: providerEvent });
+  const clawtask = new ClawtaskProvider({ root, mcpEnv: sharedMcpEnv, instructions, onEvent: providerEvent });
   function providerEvent(run, event) {
       if (!currentRun(run)) return;
       if (!run.cancelRequested) {
@@ -439,6 +445,17 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
         errorCode: error.code || 'GROK_AGENT_ERROR' }))
       .finally(() => { grokStartup = null; });
     return grokStartup;
+  }
+  let lastClawtaskCheck = 0;
+  async function startClawtask() {
+    if (closing) throw new ApiError('SHUTTING_DOWN', 'Service is shutting down', 503);
+    if (clawtaskStartup) return clawtaskStartup;
+    lastClawtaskCheck = Date.now();
+    clawtaskStartup = Promise.resolve().then(() => clawtask.start())
+      .then(catalog => (clawtaskStatus = { ...catalog, error: catalog.error || null, errorCode: catalog.errorCode || null }))
+      .catch(error => (clawtaskStatus = { ...clawtaskStatus, ready: false, error: safeError(error), errorCode: error.code || 'CLAWTASK_ERROR' }))
+      .finally(() => { clawtaskStartup = null; });
+    return clawtaskStartup;
   }
   async function startOpenCode() {
     if (closing) throw new ApiError('SHUTTING_DOWN', 'Service is shutting down', 503);
@@ -628,9 +645,13 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
     return selectCodexModel({ models: codexModels, defaultModelId: modelState.defaultModelId, modelId: selection.modelId ?? null, apiModel, reasoningEffort: config.reasoningEffort });
   }
   function runtimeStatus() {
+    if (clawtaskStatus.authenticated) {
+      const ready = clawtaskStatus.ready && clawtaskStatus.mcp?.ready && !drain.prepared;
+      return { ready: Boolean(ready), authenticated: true, provider: clawtaskStatus.label, model: CLAWTASK_MODEL_ID, skills: clawtaskStatus.skills || [], mcp: clawtaskStatus.mcp || { ready: false, tools: [] }, permissions, error: clawtaskStatus.error || undefined, errorCode: clawtaskStatus.errorCode || undefined };
+    }
     if (configuredSelection.engine === 'codex') return {...status,ready:status.ready&&!startup&&!drain.prepared};
-    const engineStatus = { claude: claudeStatus, opencode: openCodeStatus, grok: grokStatus }[configuredSelection.engine];
-    const starting = { claude: claudeStartup, opencode: openCodeStartup, grok: grokStartup }[configuredSelection.engine];
+    const engineStatus = { claude: claudeStatus, opencode: openCodeStatus, grok: grokStatus, clawtask: clawtaskStatus }[configuredSelection.engine];
+    const starting = { claude: claudeStartup, opencode: openCodeStartup, grok: grokStartup, clawtask: clawtaskStartup }[configuredSelection.engine];
     // Grok connects MCP inside a native ACP session, when a user starts a turn.
     const providerReady = configuredSelection.engine === 'grok' || engineStatus.mcp?.ready;
     const ready = engineStatus.ready && engineStatus.authenticated && providerReady && engineStatus.providers.some(p=>p.id===configuredSelection.providerId&&p.models.some(m=>m.id===configuredSelection.modelId)) && !starting && !drain.prepared;
@@ -677,6 +698,9 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
     } else if (configuredSelection.engine === 'grok') {
       const catalog = await startGrok();
       if (!runtimeStatus().ready) throw new ApiError(catalog.errorCode || 'AGENT_NOT_READY', catalog.error || 'Grok Build is not ready. Check AI configuration.', 503);
+    } else if (configuredSelection.engine === ENGINE_CLAWTASK) {
+      const catalog = await startClawtask();
+      if (!runtimeStatus().ready) throw new ApiError(catalog.errorCode || 'AGENT_NOT_READY', catalog.error || 'Clawtask relay is not ready. Sign in and connect VPN.', 503);
     } else await startCodex();
   }
   async function start() {
@@ -689,6 +713,7 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
     if (run.session?.engine === 'opencode') return openCode.interrupt(run);
     if (run.session?.engine === 'claude') return claude.interrupt(run);
     if (run.session?.engine === 'grok') return grok.interrupt(run);
+    if (run.session?.engine === ENGINE_CLAWTASK) return clawtask.interrupt(run);
     // A relocated native resume can still be pending before a turn ID exists.
     rpc?.cancelResume?.(run.session?.threadId);
     if (run.startUnknown) await reconcileCodexStart(run);
@@ -830,12 +855,28 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
       if (currentRun(run)) await finish(run, run.abortError || !run.cancelRequested ? 'failed' : 'interrupted', run.abortError || (run.cancelRequested ? undefined : error));
     }
   }
+  async function executeClawtask(run, text) {
+    try {
+      const catalog = await startClawtask();
+      if (!currentRun(run)) return;
+      if (run.cancelRequested || closing) return finish(run, run.abortError ? 'failed' : 'interrupted', run.abortError);
+      if (!catalog.ready) throw new ApiError(catalog.errorCode || 'AGENT_NOT_READY', catalog.error || 'Clawtask relay is not ready. Sign in and connect VPN.', 503);
+      const { preferences } = await ws('/preferences');
+      const images = await imageInputs(run);
+      if (!currentRun(run)) return;
+      if (run.cancelRequested || closing) return finish(run, run.abortError ? 'failed' : 'interrupted', run.abortError);
+      run.save = () => save(run);
+      await clawtask.execute(run, text, { context: runtimeContext(preferences, run, 'Clawtask Relay (model: auto)'), images });
+    } catch (error) {
+      if (currentRun(run)) await finish(run, run.abortError || !run.cancelRequested ? 'failed' : 'interrupted', run.abortError || (run.cancelRequested ? undefined : error));
+    }
+  }
   async function execute(run, text) {
     try {
       const input = await handoffInput({ root, session: run.session, text, attachment: async id => (await ws(`/attachments/${id}`)).attachment });
       if (!currentRun(run)) return;
       if (closing || run.cancelRequested) return finish(run, 'interrupted');
-      const provider = { claude: executeClaude, opencode: executeOpenCode, grok: executeGrok }[run.session.engine] || executeCodex;
+      const provider = { claude: executeClaude, opencode: executeOpenCode, grok: executeGrok, clawtask: executeClawtask }[run.session.engine] || executeCodex;
       return provider(run, input);
     } catch (error) { if (currentRun(run)) await finish(run, run.cancelRequested ? 'interrupted' : 'failed', error); }
   }
@@ -851,7 +892,7 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
       await refreshCodexModels();
       return codexChoice(selection);
     }
-    const startProvider = { claude: startClaude, opencode: startOpenCode, grok: startGrok }[selection.engine];
+    const startProvider = { claude: startClaude, opencode: startOpenCode, grok: startGrok, clawtask: startClawtask }[selection.engine];
     const catalog = await startProvider();
     if (!catalog.ready || !catalog.authenticated) throw new ApiError(catalog.errorCode || 'AGENT_NOT_READY', catalog.error || 'The selected AI is not ready. Check AI configuration.', 503);
     if (!catalog.providers.some(p => p.id === selection.providerId && p.models.some(m => m.id === selection.modelId))) throw new ApiError('MODEL_NOT_AVAILABLE', 'The selected provider or model is no longer available. Refresh the AI choices.');
@@ -874,7 +915,8 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
     try {
       if (closing) throw new ApiError('SHUTTING_DOWN', 'Service is shutting down', 503);
       browserAllowed(req); const url = new URL(req.url, 'http://127.0.0.1');
-      if (isVideoRoute(url.pathname)) return proxyVideo(req, res, url);   // 教学视频工作台 → video-studio
+      if (isVideoRoute(url.pathname)) return proxyVideo(req, res, url);   // ai视频工作台 → video-studio
+      if (isClawtaskRoute(url.pathname)) return proxyClawtask(req, res, url); // Clawtask 登录与 VPN → clawtask-auth
       if (req.method === 'POST' && ['/internal/runtime/prepare', '/internal/runtime/release'].includes(url.pathname)) {
         const given = Buffer.from(req.headers.authorization || ''), expected = Buffer.from(`Bearer ${token}`);
         if (given.length !== expected.length || !timingSafeEqual(given, expected)) throw new ApiError('UNAUTHORIZED', 'Internal authentication required', 401);
@@ -935,18 +977,20 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
         const now = Date.now();
         if (!startupSessionRecovery && now - lastRecoveryAttempt > 15000) recoverStartupSessions().catch(() => {});
         if (!externalOnly && codexReference && !drain.prepared && rpc && !rpc.closed) synchronizeLinkedCodex().catch(() => {});
-        if (!externalOnly && !runtimeStatus().ready && !sourceLoading && !startup && !openCodeStartup && !claudeStartup && !grokStartup && now - lastStart > 15000) startDefaultEngine().catch(() => {});
-        return send(res, 200, { ...runtimeStatus(), codexReady: status.ready && !startup && !drain.prepared, defaultEngine: configuredSelection.engine, restarting: drain.prepared, activeRuns: active.size + pendingChats });
+        if (!externalOnly && process.env.SEED_CLAWTASK_AUTH_PORT && !clawtaskStartup && (!clawtaskStatus.ready || now - lastClawtaskCheck > 30000)) startClawtask().catch(() => {});
+        if (!externalOnly && !clawtaskStatus.authenticated && !runtimeStatus().ready && !sourceLoading && !startup && !openCodeStartup && !claudeStartup && !grokStartup && now - lastStart > 15000) startDefaultEngine().catch(() => {});
+        return send(res, 200, { ...runtimeStatus(), codexReady: status.ready && !startup && !drain.prepared, defaultEngine: clawtaskStatus.authenticated ? ENGINE_CLAWTASK : configuredSelection.engine, restarting: drain.prepared, activeRuns: active.size + pendingChats });
       }
       const prepareCatalog=req.method==='POST'&&url.pathname==='/api/engines/prepare';
       if (prepareCatalog || req.method === 'GET' && url.pathname === '/api/engines') {
         if(prepareCatalog){
           const {engine}=await readBody(req);
-          if(!ENGINE_IDS.includes(engine))throw new ApiError('INVALID_INPUT','Choose a supported AI engine.');
+          if(!APP_ENGINE_IDS.includes(engine))throw new ApiError('INVALID_INPUT','Choose a supported AI engine.');
           if(externalOnly)throw new ApiError('AGENT_NOT_READY','Open AI configuration to select a built-in engine.',409);
           if(engine==='opencode')await startOpenCode();
           if(engine==='claude')await startClaude();
           if(engine==='grok')await startGrok();
+          if(engine===ENGINE_CLAWTASK)await startClawtask();
           if(engine==='codex' && codexReference) await synchronizeLinkedCodex();
           else if(engine==='codex'&&(!rpc||rpc.closed))await startCodex();
         }else if(!externalOnly){
@@ -962,13 +1006,17 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
             await refreshCodexModels();
           } catch { if (!apiModel) modelState.modelCatalogError = modelCatalogFailure; }
         }
+        if (!externalOnly && process.env.SEED_CLAWTASK_AUTH_PORT) await startClawtask().catch(() => {});
         const codex = { id: 'codex', label: 'Codex', ready: status.ready && !startup, authenticated: status.authenticated, model: status.model, ...modelState, models: codexModels, error: status.error || null, errorCode: status.errorCode || null };
-        const engines = [codex, openCodeStatus, claudeStatus, grokStatus].map(engine => ({
+        const engines = [codex, openCodeStatus, claudeStatus, grokStatus, clawtaskStatus].map(engine => ({
           ...engine,
           needsPreparation: !externalOnly && engine.id !== configuredSelection.engine && !engine.ready
-            && (engine.id === 'grok' ? grokConfigured : managedTools),
+            && (engine.id === 'grok' ? grokConfigured : engine.id === ENGINE_CLAWTASK ? false : managedTools),
         }));
-        return send(res, 200, { defaultEngine: configuredSelection.engine, defaultSelection: configuredSelection, engines });
+        const effectiveDefault = clawtaskStatus.authenticated
+          ? { engine: ENGINE_CLAWTASK, providerId: CLAWTASK_PROVIDER_ID, modelId: CLAWTASK_MODEL_ID }
+          : configuredSelection;
+        return send(res, 200, { defaultEngine: effectiveDefault.engine, defaultSelection: effectiveDefault, engines });
       }
       if (req.method === 'GET' && url.pathname === '/api/git') return send(res, 200, { git: await readGitVersion(root, { limit: url.searchParams.has('limit') ? Number(url.searchParams.get('limit')) : 25 }) });
       if (req.method === 'POST' && ['/api/git/commit', '/api/git/switch', '/api/git/checkout', '/api/git/label'].includes(url.pathname)) {
@@ -1075,7 +1123,7 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
         if (!id) {
           if (!requestSessions.has(requestId)) {
             requestSessions.set(requestId, (async () => {
-              if (['codex', 'grok'].includes(requestedSelection?.engine)) await validateAvailableSelection(requestedSelection);
+              if (['codex', 'grok', ENGINE_CLAWTASK].includes(requestedSelection?.engine)) await validateAvailableSelection(requestedSelection);
               return (await ws('/sessions', 'POST', { firstRequestId:requestId, title: (input.text.trim() || resolvedAttachments[0]?.name || 'Attachments').slice(0, 60), ...requestedSelection })).session.id;
             })());
             if (requestSessions.size > 1000) requestSessions.delete(requestSessions.keys().next().value);
@@ -1113,7 +1161,7 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
           if (prior?.status !== 'completed') {
             const engine = run.session.engine || 'codex';
             if (engine === 'codex') run.codexChoice = await validateAvailableSelection(validateEngineSelection(run.session));
-            else if (engine === 'grok') await validateAvailableSelection(validateEngineSelection(run.session));
+            else if (engine === 'grok' || engine === ENGINE_CLAWTASK) await validateAvailableSelection(validateEngineSelection(run.session));
           }
           const emit = subscribe(id, res);
           if (prior?.status === 'completed') { run.finished = true; emit({ type: 'snapshot', session: publicSession(run.session) }); emit({ type: 'done', status: 'completed' }); res.end(); active.delete(id); return; }
@@ -1156,7 +1204,7 @@ export async function createAgentServer({ root = process.env.SEED_ROOT || defaul
     for (const run of active.values()) run.progress?.stop();
     // Close our detached App Server group first, before any RPC/storage wait.
     // Waiting for turn/interrupt here can exceed the supervisor's stop deadline.
-    const stopped = Promise.allSettled([rpc?.close(), openCode.close(), claude.close(), grok.close()]);
+    const stopped = Promise.allSettled([rpc?.close(), openCode.close(), claude.close(), grok.close(), clawtask.close()]);
     const closed = new Promise(resolve => server.close(resolve));
     const saving = Promise.allSettled([...active.values()].map(async run => {
       run.cancelRequested = true;

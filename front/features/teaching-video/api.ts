@@ -1,4 +1,4 @@
-// 教学视频工作台的前端 API：经 Agent 同源代理 /api/video/* 访问 video-studio（接口见 backend/video-studio/CONTRACT.md）。
+// ai视频工作台的前端 API：经 Agent 同源代理 /api/video/* 访问 video-studio（接口见 backend/video-studio/CONTRACT.md）。
 export type FormatId = 'landscape' | 'portrait';
 import type { SubtitleSettings } from './storyboard';
 export type Step = 'voice' | 'timeline' | 'render' | 'compose' | 'verify';
@@ -38,11 +38,12 @@ export interface VoicePlan { lines: number; todo: number; chars: number; ids: st
 export interface CloneProfile {
   id: string; name: string; note: string; text: string; createdAt: string; updatedAt: string;
   reference: { file: string; dur: number; originalName: string; at: string } | null;
-  voiceId: string; mode: 'ultimate' | 'reference' | null; textCleared?: boolean;
+  /** 写文字 → 录音 → 可以生成 → 已生成（文字和录音固定，不再改；只有这时能试听和配音） */
+  voiceId: string; stage: 'script' | 'record' | 'generate' | 'fixed'; fixedAt: string | null; mode: 'ultimate' | null;
 }
 export interface CloneWorker { state: 'stopped' | 'loading' | 'ready' | 'busy' | 'error' | 'stopping'; device: string | null; sampleRate: number | null; loadSeconds: number | null; loadedAt: string | null; lastError: { code: string; message: string } | null; queued: number; idleMinutes: number }
 export interface CloneStatus {
-  engine: { name: string; license: string; installed: boolean; ready: boolean; packages: { voxcpm: string | null; torch: string | null }; model: { repo: string; ready: boolean; revision: string | null; bytes: number | null; dir: string }; tools: { python: boolean; uv: boolean } | null };
+  engine: { name: string; license: string; installed: boolean; ready: boolean; packages: { voxcpm: string | null; torch: string | null }; model: { name: string; repo: string; sources: { id: string; label: string; page: string }[]; ready: boolean; revision: string | null; bytes: number; downloaded: number; dir: string }; tools: { python: boolean; uv: boolean } | null };
   worker: CloneWorker; install: Job | null; limits: { textMax: number; speedMin: number; speedMax: number };
 }
 export interface UsageMonth { ttsCalls: number; ttsChars: number; ttsSeconds: number; musicCalls: number; musicSeconds: number }
@@ -257,6 +258,7 @@ export const api = {
   cloneProfiles: () => call<{ profiles: CloneProfile[] }>('GET', vc('/profiles')),
   cloneCreate: (b: { name: string; note?: string }) => call<CloneProfile>('POST', vc('/profiles'), b),
   cloneUpdate: (id: string, b: { name?: string; note?: string; text?: string }) => call<CloneProfile>('PATCH', vc('/profiles/' + enc(id)), b),
+  cloneGenerate: (id: string) => call<CloneProfile>('POST', vc('/profiles/' + enc(id) + '/generate')),
   cloneDelete: (id: string) => call<{ deleted: string; trash: string }>('DELETE', vc('/profiles/' + enc(id))),
   cloneUploadReference: (id: string, file: File) => upload<CloneProfile>(vc('/profiles/' + enc(id) + '/reference?name=' + enc(file.name)), file),
   cloneReferenceUrl: (id: string, v = '') => '/api/video' + vc('/profiles/' + enc(id) + '/reference') + (v ? '?v=' + enc(v) : ''),

@@ -1,6 +1,7 @@
 // voice-clone 引擎的安装与状态（TASK-20261216-001）。
 // 引擎 = 项目内 Python 虚拟环境（backend/voice-clone/.venv/）+ VoxCPM2 模型权重（data/voice-clone/models/VoxCPM2/）。
-// 只从 PyPI 与 Hugging Face 官方仓库 openbmb/VoxCPM2 下载；下载缓存放在项目内 .cache/voice-clone/。
+// Python 包只从 PyPI 下载；模型只从 OpenBMB 的官方仓库下载（Hugging Face 或 ModelScope，自动选快的），
+// 名称、地址和每个文件的校验值都在 engine/model.json（TASK-20261231-001）。下载缓存放在项目内 .cache/voice-clone/。
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -14,10 +15,10 @@ export const REQUIREMENTS = path.join(ENGINE_DIR, 'requirements.txt');
 export const VENV = path.join(SERVICE_DIR, '.venv');
 export const PY = WIN ? path.join(VENV, 'Scripts', 'python.exe') : path.join(VENV, 'bin', 'python');
 export const DATA = path.join(APP_ROOT, 'data', 'voice-clone');
-export const MODEL_REPO = 'openbmb/VoxCPM2';
-export const MODEL_DIR = path.join(DATA, 'models', 'VoxCPM2');
+export const MODEL = JSON.parse(fs.readFileSync(path.join(ENGINE_DIR, 'model.json'), 'utf8'));
+export const MODEL_DIR = path.join(DATA, 'models', MODEL.name);
 export const CACHE = path.join(APP_ROOT, '.cache', 'voice-clone');
-/** download_model.py 下载完整后才写这个标记（含仓库版本号）；没有标记就算没下载好 */
+/** download_model.py 全部下载并核对后才写这个标记（含仓库版本号）；没有标记就算没下载好 */
 const MARKER = path.join(MODEL_DIR, '.voice-clone-model.json');
 
 /** 引擎子进程的环境：缓存都在项目内，不读写用户主目录下的全局缓存 */
@@ -51,6 +52,15 @@ function distVersion(name) {
   return null;
 }
 
+const sizeOf = (f) => { try { return fs.statSync(f).size; } catch { return 0; } };
+/** 已经下载了多少字节（下完的文件 + 没下完的部分），暂停后接着下时显示用 */
+function downloadedBytes() {
+  return MODEL.files.reduce((n, f) => {
+    const got = sizeOf(path.join(MODEL_DIR, f.path)) === f.size ? f.size : sizeOf(path.join(MODEL_DIR, '.download', f.path + '.part'));
+    return n + Math.min(got, f.size);
+  }, 0);
+}
+
 export function engineStatus() {
   const python = fs.existsSync(PY);
   const voxcpm = python ? distVersion('voxcpm') : null;
@@ -63,7 +73,11 @@ export function engineStatus() {
   return {
     installed,
     packages: { voxcpm, torch },
-    model: { repo: MODEL_REPO, ready: modelReady, revision: marker?.revision || null, bytes: marker?.bytes || null, dir: path.relative(APP_ROOT, MODEL_DIR).split(path.sep).join('/') },
+    model: {
+      name: MODEL.name, repo: MODEL.repo, sources: MODEL.sources.map(({ id, label, page }) => ({ id, label, page })),
+      ready: modelReady, revision: marker?.revision || null, bytes: MODEL.bytes, downloaded: modelReady ? MODEL.bytes : downloadedBytes(),
+      dir: path.relative(APP_ROOT, MODEL_DIR).split(path.sep).join('/')
+    },
     ready: installed && modelReady
   };
 }
@@ -94,21 +108,6 @@ export function findTools() {
     } catch { /* uv 也没找到 */ }
   }
   return { uv, python };
-}
-
-function dirBytes(dir) {
-  let n = 0;
-  const walk = (d) => {
-    let list;
-    try { list = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
-    for (const e of list) {
-      const f = path.join(d, e.name);
-      if (e.isDirectory()) walk(f);
-      else { try { n += fs.statSync(f).size; } catch { /* 正在改名 */ } }
-    }
-  };
-  walk(dir);
-  return n;
 }
 
 // 进度条行（tqdm、pip 下载进度）不进任务日志
@@ -151,7 +150,7 @@ export async function installEngine(ctx, logger) {
   const before = engineStatus();
   if (!before.installed) {
     const { uv, python } = findTools();
-    if (!python) throw new ServiceError('PYTHON_MISSING', '没有找到 Python 3.10–3.12。请先安装（macOS：brew install python@3.12），再点“安装引擎”', 409);
+    if (!python) throw new ServiceError('PYTHON_MISSING', '没有找到 Python 3.10–3.12。请先安装（macOS：brew install python@3.12），再点“一键下载”', 409);
     ctx.log('使用 Python：' + python + (uv ? '（用 uv 安装）' : '（用 pip 安装）'));
     ctx.progress({ step: 'venv', done: 0, total: 3 });
     if (!fs.existsSync(PY)) await run(ctx, uv ? [uv, 'venv', '--python', python, VENV] : [python, '-m', 'venv', VENV], '创建项目内 Python 环境', { logger });
@@ -161,24 +160,30 @@ export async function installEngine(ctx, logger) {
     ctx.log('Python 环境已就绪：voxcpm ' + before.packages.voxcpm + '，torch ' + before.packages.torch);
   }
   if (!engineStatus().model.ready) {
-    let total = null;
-    const timer = setInterval(() => ctx.progress({ step: 'model', done: 2, total: 3, bytes: dirBytes(MODEL_DIR), totalBytes: total }), 3000);
+    const label = Object.fromEntries(MODEL.sources.map((x) => [x.id, x.label]));
+    let failed = null;
     try {
-      await run(ctx, [PY, '-I', path.join(ENGINE_DIR, 'download_model.py'), MODEL_DIR, MODEL_REPO], '下载模型 ' + MODEL_REPO + '（约 5 GB，Hugging Face 官方仓库）', {
+      await run(ctx, [PY, '-I', path.join(ENGINE_DIR, 'download_model.py'), MODEL_DIR], '下载模型 ' + MODEL.repo + '（约 ' + Math.round(MODEL.bytes / 1e9) + ' GB）', {
         logger,
         onLine: (line) => {
           if (!line.startsWith('{')) return false;
-          try {
-            const ev = JSON.parse(line);
-            if (ev.event === 'plan') { total = ev.bytes; ctx.log('  模型版本 ' + String(ev.revision).slice(0, 12) + '，共 ' + (ev.bytes / 1e9).toFixed(2) + ' GB'); }
-            if (ev.event === 'done') ctx.log('  模型已保存到 ' + path.relative(APP_ROOT, MODEL_DIR));
-            return true;
-          } catch { return false; }
+          let ev;
+          try { ev = JSON.parse(line); } catch { return false; }
+          if (ev.event === 'plan') ctx.log('  共 ' + (ev.bytes / 1e9).toFixed(2) + ' GB，还要下载 ' + (ev.left / 1e9).toFixed(2) + ' GB');
+          else if (ev.event === 'source') ctx.log('  ' + ({ start: '从 ', slow: '太慢，换到 ', error: '连接中断，换到 ' }[ev.reason] || '从 ') + ev.label + ' 下载');
+          else if (ev.event === 'progress') ctx.progress({ step: 'model', done: 2, total: 3, bytes: ev.bytes, totalBytes: ev.total, speed: ev.speed, source: label[ev.source] || null });
+          else if (ev.event === 'verify') { ctx.log('  核对 ' + ev.name); ctx.progress({ step: 'verify', done: 2, total: 3 }); }
+          else if (ev.event === 'done') ctx.log('  模型已保存到 ' + path.relative(APP_ROOT, MODEL_DIR));
+          else if (ev.event === 'error') failed = ev;
+          return true;
         }
       });
-    } finally { clearInterval(timer); }
+    } catch (e) {
+      if (failed && e.code !== 'CANCELLED') throw new ServiceError(failed.code, failed.message, 500);
+      throw e;
+    }
   } else {
-    ctx.log('模型已就绪（' + MODEL_REPO + '）');
+    ctx.log('模型已就绪（' + MODEL.repo + '）');
   }
   const after = engineStatus();
   if (!after.ready) throw new ServiceError('INSTALL_INCOMPLETE', '安装没有完成：' + (!after.installed ? 'Python 包缺失' : '模型没有下载完整') + '，请重试', 500);

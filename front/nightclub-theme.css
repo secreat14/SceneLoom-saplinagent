@@ -1,0 +1,741 @@
+/* =====================================================================
+ * 纯黑高对比主题（黑色背景 + 白色字体 + 白色边框）
+ * 统一覆盖页面外壳、右侧对话栏、Clawtask 登录弹窗与 ai视频工作台。
+ * 使用 .seed-page 前缀保证压过懒加载 CSS 分块，不依赖加载顺序。
+ * ===================================================================== */
+
+:root {
+  color-scheme: dark;
+  --nc-bg: #000000;
+  --nc-surface: #0a0a0a;
+  --nc-surface-2: #121212;
+  --nc-surface-3: #1c1c1c;
+  --nc-line: rgba(255, 255, 255, 0.3);
+  --nc-line-strong: rgba(255, 255, 255, 0.65);
+  --nc-ink: #ffffff;
+  --nc-sub: #e6e6e6;
+  --nc-muted: #b8b8b8;
+  --nc-green: #22f59f;
+  --nc-amber: #ffb020;
+  --nc-red: #ff5c77;
+  color: var(--nc-ink);
+  background: var(--nc-bg);
+}
+
+html,
+body {
+  background: var(--nc-bg);
+  color: var(--nc-ink);
+}
+
+.seed-page {
+  background: var(--nc-bg);
+  color: var(--nc-ink);
+}
+
+/* ---------- 滚动条 ---------- */
+.seed-page * {
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+  scrollbar-width: thin;
+}
+.seed-page *::-webkit-scrollbar { width: 8px; height: 8px; }
+.seed-page *::-webkit-scrollbar-track { background: transparent; }
+.seed-page *::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); border-radius: 999px; }
+.seed-page *::-webkit-scrollbar-thumb:hover { background: #ffffff; }
+
+/* ---------- 顶部栏与全局控件 ---------- */
+.seed-page .page-header {
+  background: #000000;
+  border-bottom: 1px solid var(--nc-line);
+  box-shadow: none;
+}
+.seed-page .wordmark,
+.seed-page .wordmark span {
+  color: #ffffff;
+  text-shadow: none;
+  letter-spacing: -0.5px;
+}
+.seed-page .language-tools select,
+.seed-page .settings-link,
+.seed-page .ct-trigger {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.seed-page .settings-link:hover,
+.seed-page .ct-trigger:hover,
+.seed-page .language-tools select:hover {
+  background: #1a1a1a;
+  border-color: #ffffff;
+  color: #ffffff;
+  box-shadow: none;
+}
+.seed-page .language-tools a { color: #ffffff; }
+.seed-page .language-save-error {
+  background: #0a0a0a;
+  border: 1px solid #ffffff;
+  color: #ffffff;
+}
+
+.seed-page .ct-dot { background: #888888; }
+.seed-page .ct-dot.is-ok { background: var(--nc-green); box-shadow: none; }
+.seed-page .ct-dot.is-warn { background: var(--nc-amber); box-shadow: none; }
+
+/* 聚焦描边 */
+.seed-page button:focus-visible,
+.seed-page a:focus-visible,
+.seed-page input:focus-visible,
+.seed-page select:focus-visible,
+.seed-page textarea:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* ---------- 底部版本条 & Git 浮层 ---------- */
+.seed-page .version-footer {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+  box-shadow: none;
+}
+.seed-page .version-footer-kernel { border-right-color: var(--nc-line); }
+.seed-page .version-footer-label code { color: #ffffff; }
+.seed-page .version-footer button {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #ffffff;
+}
+.seed-page .git-version-trigger,
+.seed-page .git-version-popover {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+  box-shadow: none;
+}
+.seed-page .git-current-card,
+.seed-page .git-branch-row:hover:not(:disabled),
+.seed-page .git-branch-row.is-selected {
+  background: #141414;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+/* ---------- 右侧 AI 对话停靠栏 ---------- */
+.seed-page .chat-dock {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  border-right: 0;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.seed-page .chat-dock-header {
+  background: #000000;
+  border-bottom: 1px solid var(--nc-line);
+}
+.seed-page .chat-dock-header > div {
+  color: #ffffff;
+  text-shadow: none;
+}
+.seed-page .chat-dock-header button { color: #ffffff; }
+.seed-page .chat-dock-header button:hover {
+  background: #1c1c1c;
+  color: #ffffff;
+}
+.seed-page .chat-dock-launcher {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  border-right: 0;
+  color: #ffffff;
+  box-shadow: none;
+}
+.seed-page .chat-dock-launcher:hover {
+  background: #1c1c1c;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+/* 会话切换栏 */
+.seed-page .session-switcher label { color: #ffffff; }
+.seed-page .session-switcher select,
+.seed-page .session-title-editor input {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.seed-page .session-switcher button,
+.seed-page .session-title-editor button,
+.seed-page .session-actions button {
+  color: #ffffff;
+}
+.seed-page .session-switcher button:hover:not(:disabled),
+.seed-page .session-title-editor button:hover:not(:disabled) {
+  background: #1c1c1c;
+  color: #ffffff;
+}
+.seed-page .session-title-editor button {
+  background: #000000;
+  border: 1px solid var(--nc-line);
+}
+
+/* 欢迎语与消息 */
+.seed-page .welcome h1 { color: #ffffff; text-shadow: none; }
+.seed-page .welcome p { color: var(--nc-sub); }
+.seed-page .message-author { color: #ffffff; text-shadow: none; }
+.seed-page .assistant-message .message-text { color: #ffffff; }
+.seed-page .user-message .message-text {
+  background: #141414;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+  box-shadow: none;
+}
+.seed-page .markdown-text,
+.seed-page .markdown-text h1,
+.seed-page .markdown-text h2,
+.seed-page .markdown-text h3,
+.seed-page .markdown-text h4,
+.seed-page .markdown-text h5,
+.seed-page .markdown-text h6,
+.seed-page .markdown-text strong {
+  color: #ffffff;
+}
+.seed-page .markdown-text a { color: #ffffff; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.7); }
+.seed-page .markdown-text hr { background: var(--nc-line); }
+.seed-page .markdown-text pre {
+  background: #0d0d0d;
+  border: 1px solid var(--nc-line);
+  color: #ffffff;
+}
+.seed-page .markdown-text :not(pre) > code {
+  background: #1a1a1a;
+  border: 1px solid var(--nc-line);
+  color: #ffffff;
+}
+.seed-page .markdown-text blockquote {
+  border-left: 3px solid #ffffff;
+  color: var(--nc-sub);
+}
+.seed-page .markdown-text th,
+.seed-page .markdown-text td { border: 1px solid var(--nc-line); color: #ffffff; }
+.seed-page .markdown-text th { background: #141414; }
+.seed-page .markdown-text tr:nth-child(even) td { background: #0a0a0a; }
+.seed-page .tool-activity { color: var(--nc-sub); }
+.seed-page .approval-message {
+  border: 1px solid var(--nc-line-strong);
+  border-left: 3px solid #ffffff;
+  background: #0d0d0d;
+  border-radius: 0 10px 10px 0;
+  padding: 10px 14px;
+  color: #ffffff;
+}
+.seed-page .approval-actions button {
+  background: #000000;
+  border: 1px solid #ffffff;
+  color: #ffffff;
+}
+.seed-page .chat-error { color: #ff8fa3; }
+
+/* 输入框 & 发送按钮 */
+.seed-page .composer {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  box-shadow: none;
+}
+.seed-page .composer:focus-within {
+  border-color: #ffffff;
+  box-shadow: none;
+}
+.seed-page .composer-input { color: #ffffff; }
+.seed-page .composer-input::placeholder { color: var(--nc-muted); }
+.seed-page .input-hint { color: var(--nc-muted); }
+.seed-page .send-button {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #ffffff;
+  box-shadow: none;
+}
+.seed-page .send-button:hover:not(:disabled) {
+  background: #e6e6e6;
+  color: #000000;
+}
+.seed-page .send-button:disabled {
+  background: #1a1a1a;
+  color: #777777;
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: none;
+}
+.seed-page .runtime-caption { color: #ffffff; }
+.seed-page .connection-dot { background: var(--nc-green); box-shadow: none; }
+.seed-page .runtime-offline { color: #ffffff; }
+.seed-page .runtime-offline .connection-dot { background: var(--nc-amber); box-shadow: none; }
+.seed-page .conversation-actions button { color: #ffffff; }
+.seed-page .conversation-actions button:hover:not(:disabled) { text-decoration: underline; }
+
+/* ---------- ai视频工作台 ---------- */
+.seed-page .tv-root {
+  --tv-ink: #ffffff;
+  --tv-muted: #d0d0d0;
+  --tv-line: rgba(255, 255, 255, 0.35);
+  --tv-bg: #121212;
+  --tv-card: #000000;
+  --tv-teal: #ffffff;
+  --tv-orange: #ffffff;
+  --tv-red: #ff5c77;
+  --tv-green: #22f59f;
+  color: #ffffff;
+}
+
+.seed-page .tv-header h1,
+.seed-page .tv-header p {
+  color: #ffffff;
+  text-shadow: none;
+}
+.seed-page .tv-chip {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.seed-page .tv-chip b { color: #ffffff; }
+.seed-page .tv-chip.is-ok i { background: var(--nc-green); box-shadow: none; }
+.seed-page .tv-chip.is-bad i { background: var(--nc-red); box-shadow: none; }
+
+/* 页签 */
+.seed-page .tv-tabs { border-bottom: 1px solid var(--nc-line); }
+.seed-page .tv-root .tv-tabs button {
+  color: var(--nc-muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+.seed-page .tv-root .tv-tabs button:hover { color: #ffffff; }
+.seed-page .tv-root .tv-tabs button.is-on {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+  text-shadow: none;
+}
+.seed-page .tv-tab-no {
+  background: #1c1c1c;
+  border: 1px solid var(--nc-line);
+  color: #ffffff;
+}
+
+/* 卡片与列表 */
+.seed-page .tv-card {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  box-shadow: none;
+  color: #ffffff;
+}
+.seed-page .tv-ep,
+.seed-page .tv-root .tv-list li > button,
+.seed-page .tv-root .tv-sb-shot {
+  color: #ffffff;
+}
+.seed-page .tv-ep:hover,
+.seed-page .tv-root .tv-list li > button:hover,
+.seed-page .tv-root .tv-sb-shot:hover {
+  background: #161616;
+  border-color: var(--nc-line);
+}
+.seed-page .tv-ep.is-active,
+.seed-page .tv-root .tv-list li > button.is-active,
+.seed-page .tv-root .tv-sb-shot.is-active {
+  background: #1a1a1a;
+  border: 1px solid #ffffff;
+  box-shadow: none;
+}
+.seed-page .tv-ep-num {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: none;
+}
+.seed-page .tv-ep-dot { background: #ffffff; }
+.seed-page .tv-add {
+  border: 1px dashed var(--nc-line-strong);
+  color: #ffffff;
+  background: #000000;
+}
+.seed-page .tv-add:hover {
+  border-color: #ffffff;
+  background: #141414;
+}
+
+/* 表单与按钮 */
+.seed-page .tv-root input,
+.seed-page .tv-root select,
+.seed-page .tv-root textarea {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.seed-page .tv-root input::placeholder,
+.seed-page .tv-root textarea::placeholder {
+  color: var(--nc-muted);
+}
+.seed-page .tv-root button,
+.seed-page .tv-root a.tv-button,
+.seed-page .tv-row a {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.seed-page .tv-root button:hover:not(:disabled),
+.seed-page .tv-root a.tv-button:hover {
+  background: #1c1c1c;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.seed-page .tv-root .tv-primary,
+.seed-page .tv-root a.tv-primary,
+.seed-page .tv-root .is-primary,
+.seed-page .tv-root a.tv-button.is-primary {
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: none;
+}
+.seed-page .tv-root .tv-primary:hover:not(:disabled),
+.seed-page .tv-root .is-primary:hover:not(:disabled) {
+  background: #e6e6e6;
+  color: #000000;
+}
+.seed-page .tv-root .is-danger {
+  border: 1px solid #ff5c77;
+  color: #ff8fa3;
+  background: #000000;
+}
+.seed-page .tv-root .tv-link {
+  background: transparent;
+  border-color: transparent;
+  color: #ffffff;
+}
+.seed-page .tv-muted { color: var(--nc-muted); }
+
+/* 分段开关 & 步骤条 */
+.seed-page .tv-seg {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+}
+.seed-page .tv-seg button { color: var(--nc-muted); background: transparent; border: 0; }
+.seed-page .tv-seg button.is-on {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: none;
+}
+.seed-page .tv-steps li {
+  background: #000000;
+  border: 1px solid var(--nc-line);
+  color: #ffffff;
+}
+.seed-page .tv-steps li.is-done {
+  border-color: #ffffff;
+  background: #141414;
+  box-shadow: none;
+}
+.seed-page .tv-steps li.is-done span::before { color: var(--nc-green); }
+.seed-page .tv-steps li.is-stale {
+  border-color: var(--nc-amber);
+  background: #12100a;
+}
+.seed-page .tv-steps li button {
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+}
+.seed-page .tv-steps li button:hover:not(:disabled) {
+  background: #222222;
+  color: #ffffff;
+}
+.seed-page .tv-bar { background: #1c1c1c; border: 1px solid var(--nc-line); }
+.seed-page .tv-bar i { background: #ffffff; box-shadow: none; }
+
+/* 提示、告警、错误、日志 */
+.seed-page .tv-note,
+.seed-page .tv-warn {
+  background: #0a0a0a;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.seed-page .tv-error {
+  background: #14080a;
+  border: 1px solid #ff5c77;
+  color: #ffb3bf;
+}
+.seed-page .tv-results li.is-ok { color: var(--nc-green); }
+.seed-page .tv-results li.is-bad { color: #ff8fa3; }
+.seed-page .tv-log pre,
+.seed-page .tv-log-inline {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+
+/* 分镜页、素材库、配音、音乐库、分组、弹窗菜单 */
+.seed-page .tv-sb-tabline {
+  background: #000000;
+  border-bottom: 1px solid var(--nc-line);
+}
+.seed-page .tv-sb-bar,
+.seed-page .tv-sb-asset,
+.seed-page .tv-prompt,
+.seed-page .tv-as-card,
+.seed-page .tv-vc-card,
+.seed-page .tv-ml-card,
+.seed-page .tv-eb-menu,
+.seed-page .tv-eb-pop,
+.seed-page .tv-pick-pop,
+.seed-page .tv-root .tv-asset,
+.seed-page .tv-root .tv-sb-lines li,
+.seed-page .tv-root .tv-sb-voice > li,
+.seed-page .tv-root .tv-sb-libl,
+.seed-page .tv-root .tv-sb-epvoiceform,
+.seed-page .tv-root .tv-sb-notelist li,
+.seed-page .tv-root .tv-as-snaps,
+.seed-page .tv-root .tv-vc-file span,
+.seed-page .tv-root .tv-revoice-lines,
+.seed-page .tv-root .tv-combo-list,
+.seed-page .tv-root .tv-pick-grid button,
+.seed-page .tv-root .tv-as .tv-as-tile.is-active,
+.seed-page .tv-root .tv-sb-stillnote {
+  background: #0a0a0a;
+  border: 1px solid var(--nc-line);
+  color: #ffffff;
+}
+.seed-page .tv-root .tv-sb-asset.is-new,
+.seed-page .tv-root .tv-sb-libl li.is-current,
+.seed-page .tv-root .tv-sb-voice > li.is-current,
+.seed-page .tv-root .tv-sb-noteform,
+.seed-page .tv-root .tv-revoice.is-running,
+.seed-page .tv-root .tv-revoice-lines li.is-on,
+.seed-page .tv-root .tv-sb-voiceplan.is-paid {
+  background: #1a1a1a;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.seed-page .tv-sb-state {
+  background: #141414;
+  border: 1px solid var(--nc-line);
+  color: #ffffff;
+}
+.seed-page .tv-sb-state.is-rendering,
+.seed-page .tv-sb-state.is-ready,
+.seed-page .tv-sb-state.is-approved {
+  background: #1a1a1a;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.seed-page .tv-sb-state.is-stale {
+  background: #ffffff;
+  color: #000000;
+}
+.seed-page .tv-sb-meter { background: #1a1a1a; }
+.seed-page .tv-as-detail { border-left: 1px solid var(--nc-line); }
+.seed-page .tv-eb-group-head,
+.seed-page .tv-eb-group { border-color: var(--nc-line); }
+.seed-page .tv-eb-count {
+  background: #1a1a1a;
+  border: 1px solid var(--nc-line);
+  color: #ffffff;
+}
+.seed-page .tv-tag.is-backup,
+.seed-page .tv-dot.is-ready,
+.seed-page .tv-sb-pipestep.is-ready,
+.seed-page .tv-tag.is-default {
+  background: #1a1a1a;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.seed-page .tv-root .tv-lib-tabs {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+}
+.seed-page .tv-root .tv-lib-tabs button { color: var(--nc-muted); border: 0; }
+.seed-page .tv-root .tv-lib-tabs button.is-on {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: none;
+}
+.seed-page .tv-root .tv-combo-list { box-shadow: none; border-color: #ffffff; }
+.seed-page .tv-root details > summary { color: #ffffff; }
+.seed-page .tv-root .tv-stills img { border: 1px solid var(--nc-line-strong); }
+
+/* ---------- 有底色的文字：底色和文字颜色必须成对指定 ----------
+   本主题把 --tv-teal / --tv-orange 改成了白色，teaching-video.css 里写死的白字
+   和浅色底会因此看不清。新增带底色的标签时，在这里补上对应的一对颜色。 */
+
+/* 白、绿、橙实底：黑字 */
+.seed-page .tv-root .tv-tag.is-current,
+.seed-page .tv-root .tv-dot.is-stale,
+.seed-page .tv-root .tv-dot.is-approved,
+.seed-page .tv-root .tv-sb-railshot.is-stale,
+.seed-page .tv-root .tv-sb-railshot.is-done,
+.seed-page .tv-root .tv-sb-pipestep.is-stale,
+.seed-page .tv-root .tv-sb-tabs small.is-warn,
+.seed-page .tv-root .tv-sb-listtabs small.is-warn,
+.seed-page .tv-root .tv-sb-libl li.is-playing .tv-sb-play,
+.seed-page .tv-root .tv-guide-steps li.is-on i,
+.seed-page .tv-root .tv-guide-steps li.is-done i,
+.seed-page .tv-root .tv-sb-tlshots button i,
+.seed-page .tv-root .tv-revoice-steps li.is-doing i,
+.seed-page .tv-root .tv-revoice-steps li.is-done i {
+  color: #000000;
+}
+.seed-page .tv-root .tv-sb-pipestep i,
+.seed-page .tv-root .tv-sb-pipestep small { color: inherit; }
+
+/* 小标签、计数、圆点：深底浅字 */
+.seed-page .tv-root .tv-tag:not(.is-current),
+.seed-page .tv-root .tv-dot:not(.is-stale):not(.is-approved),
+.seed-page .tv-root .tv-sb-tabs small:not(.is-warn),
+.seed-page .tv-root .tv-sb-listtabs small:not(.is-warn),
+.seed-page .tv-root .tv-eb-toggle small,
+.seed-page .tv-root .tv-media-ico,
+.seed-page .tv-root .tv-pick-grid i,
+.seed-page .tv-root .tv-sb-asset.is-cast,
+.seed-page .tv-root .tv-sb-railshot.is-ready,
+.seed-page .tv-root .tv-sb-railshot.is-rendering,
+.seed-page .tv-root .tv-sb-railshot.is-approved {
+  background: #1c1c1c;
+  box-shadow: inset 0 0 0 1px var(--nc-line);
+  color: #ffffff;
+}
+.seed-page .tv-root .tv-sb-asset.is-cast { border-color: var(--nc-line-strong); box-shadow: none; }
+.seed-page .tv-root .tv-tag.is-manual,
+.seed-page .tv-root .tv-tag.is-fixed,
+.seed-page .tv-root .tv-tag.is-rec,
+.seed-page .tv-root .tv-tag.is-free,
+.seed-page .tv-root .tv-media-ico.is-image,
+.seed-page .tv-root .tv-sb-railshot.is-approved { color: var(--nc-green); }
+.seed-page .tv-root .tv-tag.is-paid,
+.seed-page .tv-root .tv-tag.is-default,
+.seed-page .tv-root .tv-media-ico.is-video { color: var(--nc-amber); }
+.seed-page .tv-root .tv-tag.is-before-ai,
+.seed-page .tv-root .tv-media-ico.is-audio { color: #c9bcff; }
+
+/* 浅色面板：深底 */
+.seed-page .tv-root .tv-as-snapmore,
+.seed-page .tv-root .tv-revoice,
+.seed-page .tv-root .tv-revoice-bar,
+.seed-page .tv-root .tv-sb-libl li:hover,
+.seed-page .tv-root .tv-as-snaps li > button.is-active,
+.seed-page .tv-root .tv-eb-head.is-drop-into,
+.seed-page .tv-root .tv-eb-empty.is-drop-into {
+  background: #161616;
+  color: #ffffff;
+}
+
+/* 黑底上的深色字 */
+.seed-page .tv-root .tv-warn-text,
+.seed-page .tv-root .tv-revoice-lines li.is-on .tv-revoice-state { color: var(--nc-amber); }
+.seed-page .tv-root .tv-revoice-sum span,
+.seed-page .tv-root .tv-revoice-steps li small,
+.seed-page .tv-root .tv-revoice-steps li.is-after i,
+.seed-page .tv-root .tv-revoice-state,
+.seed-page .tv-root .tv-revoice-log summary { color: var(--nc-muted); }
+.seed-page .tv-root .tv-revoice-lines li.is-fail .tv-revoice-state,
+.seed-page .tv-root .tv-revoice-steps li.is-blocked small { color: #ff8fa3; }
+
+/* 分集右边的“⋯”：平时也要看得见 */
+.seed-page .tv-root .tv-eb-more { opacity: 0.75; }
+.seed-page .tv-root .tv-eb-more:hover,
+.seed-page .tv-root .tv-eb-more:focus-visible { opacity: 1; }
+
+/* 对话栏的用量数字 */
+.seed-page .context-usage-value,
+.seed-page .context-usage-percent { color: var(--nc-muted); }
+.seed-page .context-usage-warning .context-usage-percent { color: var(--nc-amber); }
+.seed-page .context-usage-critical .context-usage-percent { color: #ff8fa3; }
+
+/* ---------- Clawtask 登录与内置 VPN 弹窗 ---------- */
+.ct-backdrop {
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: none;
+}
+.ct-dialog {
+  background: #000000;
+  border: 1px solid #ffffff;
+  color: #ffffff;
+  box-shadow: none;
+}
+.ct-head p,
+.ct-hint,
+.ct-kv dt,
+.ct-manual p,
+.ct-form label { color: #e6e6e6; }
+.ct-close {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.ct-close:hover { background: #1c1c1c; border-color: #ffffff; color: #ffffff; }
+.ct-banner {
+  background: #0a0a0a;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.ct-banner.is-ok {
+  background: #0a0a0a;
+  border: 1px solid var(--nc-green);
+  color: #ffffff;
+}
+.ct-model-pill {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.ct-model-pill code,
+.ct-kv code { color: #ffffff; }
+.ct-model-pill small { color: var(--nc-muted); }
+.ct-form input,
+.ct-name-row input {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.ct-form input:focus,
+.ct-name-row input:focus {
+  outline: 2px solid #ffffff;
+  border-color: #ffffff;
+}
+.ct-card {
+  background: #0a0a0a;
+  border: 1px solid var(--nc-line);
+  color: #ffffff;
+}
+.ct-btn {
+  background: #000000;
+  border: 1px solid var(--nc-line-strong);
+  color: #ffffff;
+}
+.ct-btn:hover:not(:disabled) {
+  background: #1c1c1c;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.ct-btn.is-primary,
+.ct-btn.is-teal {
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: none;
+}
+.ct-btn.is-danger {
+  border: 1px solid #ff5c77;
+  background: #000000;
+  color: #ff8fa3;
+}
+.ct-badge {
+  background: #1a1a1a;
+  border: 1px solid var(--nc-line);
+  color: #ffffff;
+}
+.ct-badge.is-ok { border-color: var(--nc-green); color: var(--nc-green); }
+.ct-badge.is-warn { border-color: var(--nc-amber); color: var(--nc-amber); }
+.ct-badge.is-bad { border-color: var(--nc-red); color: #ff8fa3; }
+.ct-error { background: #14080a; border: 1px solid #ff5c77; color: #ffb3bf; }
+.ct-notice { background: #0a0a0a; border: 1px solid var(--nc-green); color: #ffffff; }
+.ct-reply { background: #000000; border: 1px solid var(--nc-line-strong); color: #ffffff; }
+.ct-manual { border-top: 1px dashed var(--nc-line); }
+.ct-manual summary { color: #ffffff; }
+.ct-footer { border-top: 1px solid var(--nc-line); }
+.ct-footer a { color: #ffffff; text-decoration: underline; }
+.ct-footer a:hover { opacity: 0.8; }

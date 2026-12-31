@@ -1,7 +1,7 @@
 export type AttachmentMetadata = { id: string; name: string; contentType: string; size: number; kind: 'image' | 'file'; sha256?: string; url?: string };
 export type Message = { id: string; role: 'user' | 'assistant'; text: string; status?: string; requestId?: string; attachments?: AttachmentMetadata[] };
 export type Approval = { id: string; kind: string; description: string; choices?: (string | { label?: string; value?: string; decision?: string })[] };
-export type EngineSelection = { engine: 'codex' | 'opencode' | 'claude' | 'grok'; providerId?: string | null; modelId?: string | null };
+export type EngineSelection = { engine: 'codex' | 'opencode' | 'claude' | 'grok' | 'clawtask'; providerId?: string | null; modelId?: string | null };
 export type ModelOption = { id: string; label: string };
 export type ProviderOption = { id: string; label: string; defaultModelId?: string | null; models: ModelOption[] };
 export type EngineOption = { id: EngineSelection['engine']; errorCode?: string | null; label: string; ready: boolean; needsPreparation?: boolean; authenticated: boolean; model?: string | null; providers?: ProviderOption[]; error?: string | null; models?: ModelOption[]; defaultModelId?: string | null; requestedModel?: string | null; modelSelection?: 'account' | 'api'; modelWarning?: string | null; modelCatalogError?: string | null };

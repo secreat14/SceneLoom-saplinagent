@@ -167,7 +167,7 @@ async function ensureCloneModel(ctx, onLoading) {
   catch (error) { if (ctx.signal.aborted) throw cancelled(); ctx.log('  读不到声音克隆服务的状态（' + error.message + '），第一次合成时再加载模型'); return; }
   const w = st.worker || {};
   if (w.state === 'ready' || w.state === 'busy') { ctx.log('  克隆模型已加载，直接合成'); return; }
-  if (st.engine && st.engine.ready === false) throw new ServiceError('ENGINE_NOT_INSTALLED', '声音克隆引擎还没安装好：请在“素材库 → 音色素材”里点“安装引擎”', 409);
+  if (st.engine && st.engine.ready === false) throw new ServiceError('ENGINE_NOT_INSTALLED', '声音克隆模型还没下载：请在“素材库 → 音色素材”里点“一键下载”', 409);
   onLoading();
   ctx.log('  加载克隆模型 VoxCPM2' + (w.loadSeconds ? '（上次用时 ' + w.loadSeconds + ' 秒）' : '（第一次可能要 1–2 分钟）') + '…');
   const t0 = Date.now();

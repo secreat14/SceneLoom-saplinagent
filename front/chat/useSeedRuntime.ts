@@ -412,7 +412,16 @@ export function useSeedRuntime() {
       })();
     };
     window.addEventListener('saplingagent:runtime', changed);
-    return () => { controller?.abort(); window.removeEventListener('saplingagent:runtime', changed); };
+    const clawtaskChanged = (event: Event) => {
+      const detail = (event as CustomEvent<{ loggedIn?: boolean; connected?: boolean }>).detail;
+      void refreshStatus();
+      void refreshEngines();
+      if (detail?.loggedIn && !session.current) {
+        setSelection({ engine: 'clawtask', providerId: 'clawtask-relay', modelId: 'auto' });
+      }
+    };
+    window.addEventListener('clawtask-auth:changed', clawtaskChanged);
+    return () => { controller?.abort(); window.removeEventListener('saplingagent:runtime', changed); window.removeEventListener('clawtask-auth:changed', clawtaskChanged); };
   }, [currentTarget, detachMissingSession, refreshEngines, refreshStatus, snapshot]);
 
   const runRequest = useCallback(async (request: Request, isRetry = false) => {
@@ -476,15 +485,36 @@ export function useSeedRuntime() {
     }
   }, [currentTarget, detachMissingSession, flush, receive, recover, refreshSessions, setRunning, snapshot]);
 
-  const onNew = useCallback(async (message: AppendMessage) => {
-    const text = message.content.filter(part => part.type === 'text').map(part => part.type === 'text' ? part.text : '').join('\n').trim();
-    const files = message.attachments || [];
+  const onNew = useCallback(async (msg: AppendMessage) => {
+    const text = msg.content.filter(part => part.type === 'text').map(part => part.type === 'text' ? part.text : '').join('\n').trim();
+    const files = msg.attachments || [];
     if ((!text && !files.length) || running.current || restarting.current || changingEngine.current) return;
+    const clawtask = engines.find(item => item.id === 'clawtask');
+    const useClawtask = Boolean(clawtask?.ready && clawtask.authenticated);
+    let activeSelection = selection;
+    let activeRevision = bindingRevision.current;
+    if (useClawtask && selection.engine !== 'clawtask') {
+      const targetSel: EngineSelection = { engine: 'clawtask', providerId: 'clawtask-relay', modelId: 'auto' };
+      if (session.current) {
+        try {
+          const switched = await changeSessionEngine(session.current, targetSel, bindingRevision.current);
+          snapshot(switched);
+          activeSelection = targetSel;
+          activeRevision = switched.engineRevision || 0;
+        } catch (failure) {
+          setError(message('runtime.changeFailed', undefined, failure));
+          return;
+        }
+      } else {
+        setSelection(targetSel);
+        activeSelection = targetSel;
+      }
+    }
     const requestId = crypto.randomUUID();
     if (files.length) messageAttachments.current.set(requestId, files.map(file => ({ id: file.id, name: file.name, contentType: file.contentType || 'application/octet-stream', kind: file.type === 'image' ? 'image' : 'file', size: file.file?.size || 0 })));
-    try { await runRequest({ requestId, text, ...selection, ...(files.length ? { attachmentIds: files.map(file => file.id) } : {}), ...(session.current ? { sessionId: session.current, engineRevision: bindingRevision.current } : {}) }); }
+    try { await runRequest({ requestId, text, ...activeSelection, ...(files.length ? { attachmentIds: files.map(file => file.id) } : {}), ...(session.current ? { sessionId: session.current, engineRevision: activeRevision } : {}) }); }
     finally { messageAttachments.current.delete(requestId); }
-  }, [runRequest, selection]);
+  }, [engines, runRequest, selection, snapshot]);
 
   const onCancel = useCallback(async () => {
     if (!session.current) {
@@ -646,12 +676,15 @@ export function useSeedRuntime() {
     finally { if (epoch.current === expected && session.current === target) setApprovalBusy(false); }
   }, []);
 
+  const clawtaskEngine = engines.find(engine => engine.id === 'clawtask');
+  const clawtaskReady = Boolean(clawtaskEngine?.ready && clawtaskEngine.authenticated);
   const selectedEngine = engines.find(engine => engine.id === selection.engine);
   const modelReady = codexModelSelectable(selectedEngine, selection.modelId, Boolean(enginesError));
   const grokDefaultReady = selection.engine === 'grok' && status?.defaultEngine === 'grok' && status.ready;
-  const engineReady = selection.engine === 'codex' ? Boolean(status?.codexReady ?? status?.ready) && modelReady
-    : Boolean((grokDefaultReady || selectedEngine?.ready && selectedEngine.authenticated) && selection.providerId && selection.modelId);
-  const engineError = selection.engine === 'codex' && !modelReady ? message('engine.modelUnavailable')
-    : selection.engine !== 'codex' && !engineReady && !selectedEngine?.authenticated ? message('chat.configure') : selectedEngine?.error || '';
+  const engineReady = clawtaskReady || (selection.engine === 'codex' ? Boolean(status?.codexReady ?? status?.ready) && modelReady
+    : Boolean((grokDefaultReady || selectedEngine?.ready && selectedEngine.authenticated) && selection.providerId && selection.modelId));
+  const engineError = clawtaskReady ? '' : clawtaskEngine?.error || (selection.engine === 'codex' && !modelReady ? message('engine.modelUnavailable')
+    : selection.engine === 'clawtask' && !engineReady ? (selectedEngine?.error || message('engine.clawtaskSetup'))
+    : selection.engine !== 'codex' && !engineReady && !selectedEngine?.authenticated ? message('chat.configure') : selectedEngine?.error || '');
   return { messages, status, engines, enginesLoading, enginesError, modelUsage, selection, setSelection, changeEngine, isChangingEngine, isRestarting, engineRevision, handoff, contextUsage, sessions, activeSessionId, sessionsLoading, sessionsError, refreshSessions, switchSession, renameSession, engineReady, engineError: resolveText(engineError, language), engineErrorIssue: engineError, canSelectEngine: !isRunning && !isLoading && !isChangingEngine && !isRestarting, isLoading, isRunning, activity: resolveText(activity, language), tools, approvals, approvalBusy, error: resolveText(error, language), errorIssue: error, retryable, onNew, onCancel, startNew, retry, respondApproval, refreshStatus, refreshEngines };
 }

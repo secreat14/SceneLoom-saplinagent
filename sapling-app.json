@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "appId": "teaching-video.studio",
-  "name": "教学视频工作台 · Teaching Video Studio",
-  "version": "0.2.0",
+  "name": "ai视频工作台 · AI Video Studio",
+  "version": "0.2.2",
   "description": "Turn a narration script into a finished teaching video. Scenes are written as three.js code over a shared cast, palette and camera set, so characters stay identical in every episode. Landscape 16:9 and portrait 9:16 output with narration, music and subtitles.",
   "kernel": "1.0.3",
   "platforms": [

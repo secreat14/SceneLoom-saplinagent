@@ -1,0 +1,64 @@
+{
+  "name": "VoxCPM2",
+  "repo": "openbmb/VoxCPM2",
+  "author": "OpenBMB",
+  "license": "Apache-2.0",
+  "revision": "7936080b41163874f38610f46f438e2c0757f9fd",
+  "bytes": 4960730311,
+  "sources": [
+    {
+      "id": "huggingface",
+      "label": "Hugging Face",
+      "page": "https://huggingface.co/openbmb/VoxCPM2",
+      "file": "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/{path}"
+    },
+    {
+      "id": "modelscope",
+      "label": "ModelScope",
+      "page": "https://modelscope.cn/models/OpenBMB/VoxCPM2",
+      "file": "https://modelscope.cn/models/OpenBMB/VoxCPM2/resolve/master/{path}"
+    }
+  ],
+  "files": [
+    {
+      "path": "special_tokens_map.json",
+      "size": 1632,
+      "sha256": "068594063e37662c02b21acf42ebb334ef6a74fb810e68a2368f88f08351de76"
+    },
+    {
+      "path": "tokenization_voxcpm2.py",
+      "size": 2895,
+      "sha256": "84489ea32b6ee0cae22ed5480cacb6df85c46624c3119be9a2021c3649a12729"
+    },
+    {
+      "path": "config.json",
+      "size": 4336,
+      "sha256": "405f0dcd92f7feba6011ed4eac5c8d4f74cba9712f07fd5cfa3063bbdd95402c"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 5059,
+      "sha256": "e78a3ebb48a0b9437efd1823b6b726c823da89e49dd8bcc90c02419d9baa772b"
+    },
+    {
+      "path": "README.md",
+      "size": 7903,
+      "sha256": "feb850b390aa5051b81cbdc73b048361273552f003dd386b4da9c39ec9b6f055"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 3676772,
+      "sha256": "f8984687e4a92a3503d521396d454b7d68e9fdaab2a0288eb3536c7c1aa4bc20"
+    },
+    {
+      "path": "audiovae.pth",
+      "size": 376951122,
+      "sha256": "94b5d51e107e0507d4acc976cfdadb64edd6fd06d1f751dadbf2fd1594274bf1"
+    },
+    {
+      "path": "model.safetensors",
+      "size": 4580080592,
+      "sha256": "f7f964cfa9da23653baec6e6f7750719977ad944ed9f95fe52fe3a620506891d"
+    }
+  ]
+}

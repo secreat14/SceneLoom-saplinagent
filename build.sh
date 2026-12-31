@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 教学视频工作台安装入口（macOS）。先检查渲染所需的系统程序（只提示，不自动安装），再调用 Saplingagent 内核安装器。
+# ai视频工作台安装入口（macOS）。先检查渲染所需的系统程序（只提示，不自动安装），再调用 Saplingagent 内核安装器。
 # 失败会把退出码传给调用者；问题解决后可以直接重跑。
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 
-warn() { printf '\n[教学视频工作台] %s\n[Teaching Video Studio] %s\n' "$1" "$2" >&2; }
+warn() { printf '\n[ai视频工作台] %s\n[AI Video Studio] %s\n' "$1" "$2" >&2; }
 
 if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
   warn '未找到 ffmpeg/ffprobe：渲染与合成需要它们。可用 Homebrew 安装：brew install ffmpeg' \

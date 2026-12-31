@@ -7,6 +7,7 @@ import { LanguageProvider } from './localization/LanguageProvider';
 import { PageHeader } from './PageHeader';
 import './styles.css';
 import './chat/chat.css';
+import './nightclub-theme.css';
 
 const App = lazy(() => import('./App').then(module => ({ default: module.App })));
 

@@ -1,4 +1,4 @@
-// video-studio：教学视频工作台的对外服务。管理分集脚本与数据目录、排时间线、编排出片流水线、提供预览文件。
+// video-studio：ai视频工作台的对外服务。管理分集脚本与数据目录、排时间线、编排出片流水线、提供预览文件。
 // 浏览器经 agent-runtime 的 /api/video/* 同源代理访问本服务（代理去掉 /api/video 前缀）。接口见 CONTRACT.md。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -346,7 +346,7 @@ startService({
       const b = await readJson(req);
       const plan = await SB.revoicePlan(id, b);
       if (plan.paid.lines && !plan.paid.configured) throw new ServiceError('TTS_NOT_CONFIGURED', '有 ' + plan.paid.lines + ' 句要用 MiniMax 配音，但还没配置 API Key：请先在配音设置里填写，或改用克隆音色', 409);
-      if (plan.clone.lines && plan.engine?.installed === false) throw new ServiceError('ENGINE_NOT_INSTALLED', '声音克隆引擎还没安装好：请在“素材库 → 音色素材”里点“安装引擎”', 409);
+      if (plan.clone.lines && plan.engine?.installed === false) throw new ServiceError('ENGINE_NOT_INSTALLED', '声音克隆模型还没下载：请在“素材库 → 音色素材”里点“一键下载”', 409);
       const busy = jobs.running('storyboard').find((j) => j.input.id === id) || jobs.running('pipeline').find((j) => j.input.id === id);
       if (busy || sbBusy(id)) throw new ServiceError('EPISODE_BUSY', '这一集正在渲染或出片，请等待或先取消', 409, busy ? { jobId: busy.id } : undefined);
       if (plan.voice_id) await SB.applyVoice(id, { voice_id: plan.voice_id, ...(plan.scope === 'lines' ? { lines: b.lines } : {}) });

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "three.js 场景确定性逐帧渲染服务（教学视频工作台）",
+  "description": "three.js 场景确定性逐帧渲染服务（ai视频工作台）",
   "scripts": {
     "check": "node lib/check.mjs"
   },

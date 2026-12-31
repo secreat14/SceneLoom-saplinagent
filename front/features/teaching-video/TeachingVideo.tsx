@@ -1,4 +1,4 @@
-// 教学视频工作台：01 全局预览（分集、流水线、横竖屏、预览、脚本、配音、校验）+ 02 分镜处理 + 素材库（模型 / 音乐 / 音色 / 风格）。
+// ai视频工作台：01 全局预览（分集、流水线、横竖屏、预览、脚本、配音、校验）+ 02 分镜处理 + 素材库（模型 / 音乐 / 音色 / 风格）。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type EpisodeGroups, type EpisodeStatus, type FormatId, type Overview, type SavedStills, type Step, type StyleSummary, type VoiceConfig } from './api';
 import { fmt, type T } from './i18n';

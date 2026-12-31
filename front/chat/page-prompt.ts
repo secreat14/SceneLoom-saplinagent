@@ -1,4 +1,4 @@
-// 页面 → AI 对话的指令通道。业务页面（如教学视频工作台）用 sendPagePrompt 把拼好的指令交给右侧对话：
+// 页面 → AI 对话的指令通道。业务页面（如 ai视频工作台）用 sendPagePrompt 把拼好的指令交给右侧对话：
 // 对话面板展开，把指令填入输入框（draft）或直接发送（send），并回报结果。消息在对话里可见，用户可随时停止。
 // 不经过任何后端，不改变会话、引擎或权限；对话正忙时不会覆盖用户正在输入的内容。
 export const PAGE_PROMPT_EVENT = 'saplingagent:chat-prompt';

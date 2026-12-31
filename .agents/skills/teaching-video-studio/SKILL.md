@@ -3,7 +3,7 @@ name: teaching-video-studio
 description: Operate the teaching-video studio through its MCP video_* tools — produce episodes, edit an episode as a storyboard (02 分镜处理：分镜大纲、逐个镜头修改、配音选音色、静帧→预览→正式逐级渲染、合成成片), manage an episode's external media (外部素材：用户导入的实拍视频、照片、录音或其他文件), create or tune visual styles (素材库→风格素材：配色、灯光、字体、字幕), archive/compare/restore all modeled assets (素材库→模型素材：缩略图、快照、恢复), manage the shared music library and the default voice for new episodes (素材库→音乐素材、音色素材), organise the episode list into user-made groups (分集分组), and rename or delete an episode when the user asks (分集改名、删除). Use for requests like "给第 2 集生成分镜大纲", "把镜头 concept-2 换成特写", "风扇这个素材改成蓝色，看看影响哪些镜头", "做一个深色风格并用在 ep02", "保存当前全部建模素材", "恢复昨天的角色模型", "把 cs02–cs08 放进一个叫计算机素养课的分组", "把 ep09 改名为光的反射", "ep03 改用我的克隆音色", "我导入的实拍视频怎么放进第 2 个镜头". For writing an episode's scene code use teaching-video-episode instead.
 ---
 
-# 教学视频工作台：用 MCP 操作出片、分镜剪辑、风格和素材
+# ai视频工作台：用 MCP 操作出片、分镜剪辑、风格和素材
 
 工作台的每个接口都有对应的 `video_*` MCP 工具。工具会经 agent-runtime 的 `/api/video` 调用 video-studio，与界面走同一条路径，所以界面上能做的事这里都能做，反过来也一样。
 
@@ -134,7 +134,7 @@ description: Operate the teaching-video studio through its MCP video_* tools —
 ## 5. 素材库 → 音乐素材、音色素材（2026-12-17）
 
 1. 音乐素材是全局配乐库 `data/video-studio/music/`，所有分集共用。`video_music_library_list` 列出曲子和 `usedBy`（哪些分集的 `bgm.json`/`bgm.chain.json` 在用）。`video_music_library_delete {name}` 移到 `data/video-studio/trash/music/`，有分集在用时返回 409 `MUSIC_IN_USE`，要先给那些分集换配乐；只在用户明确要求时删。给分集选曲、AI 生成配乐仍在 02 分镜处理 → 配乐。
-2. 音色素材就是声音克隆（建音色、录参考音、试听）。默认音色只影响以后新建的分集：`video_voice_default_get`、`video_voice_default_set {voice:{voice_id, speed?, emotion?}, label?}`，`voice:null` 恢复内置音色。已有分集换音色用第 2 节第 17 条。
+2. 音色素材就是声音克隆（写文字 → 录音 → 生成后固定 → 试听，由用户在页面上做；没生成的音色不能配音）。第一次用要先在这一页点“一键下载”下载模型 VoxCPM2（约 5 GB，由用户点）；报 ENGINE_NOT_INSTALLED 时请用户去下载。默认音色只影响以后新建的分集：`video_voice_default_get`、`video_voice_default_set {voice:{voice_id, speed?, emotion?}, label?}`，`voice:null` 恢复内置音色。已有分集换音色用第 2 节第 17 条。
 
 ## 汇报
 

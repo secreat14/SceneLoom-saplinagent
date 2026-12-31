@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 // Older runtimes expose only applicationRoot; never substitute the native app name.
 export function projectFolderTitle(value: unknown): string | null {
@@ -10,24 +10,7 @@ export function projectFolderTitle(value: unknown): string | null {
 }
 
 export function useProjectTitle(fallback: string) {
-  const [folderName, setFolderName] = useState<string | null>(null);
   useEffect(() => {
-    let current: AbortController | undefined;
-    const refresh = async () => {
-      current?.abort();
-      const request = new AbortController();
-      current = request;
-      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(5000)]);
-      try {
-        const response = await fetch('/api/runtime/status', { cache: 'no-store', signal });
-        if (!response.ok) return;
-        const title = projectFolderTitle(await response.json());
-        if (!signal.aborted && title) setFolderName(title);
-      } catch { /* Optional metadata: keep the last known title or localized fallback. */ }
-    };
-    void refresh();
-    window.addEventListener('focus', refresh);
-    return () => { current?.abort(); window.removeEventListener('focus', refresh); };
-  }, []);
-  useEffect(() => { document.title = folderName || fallback; }, [folderName, fallback]);
+    document.title = fallback;
+  }, [fallback]);
 }

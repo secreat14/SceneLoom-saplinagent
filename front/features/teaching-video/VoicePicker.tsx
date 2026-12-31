@@ -69,7 +69,9 @@ export function VoicePicker({ value, onChange, inherit, label, disabled, lazy, p
   const commit = () => { if (draft.trim() && draft !== value) onChange(draft.trim()); };
   const def = o.def;
   const common = [...new Set([def?.voice.voice_id, def?.builtin.voice_id, ...used].filter((x): x is string => !!x && !x.startsWith('clone:')))];
-  const known = new Set([...o.clones.map((c) => c.voiceId), ...common]);
+  // 还没生成的克隆音色不能配音，不列出来
+  const clones = o.clones.filter((c) => c.stage === 'fixed');
+  const known = new Set([...clones.map((c) => c.voiceId), ...common]);
   const star = (id: string) => (def?.voice.voice_id === id ? ' ★ ' + V.defaultV : '');
   return <span className="tv-vp">
     <select value={custom ? CUSTOM : value} disabled={disabled} aria-label={label || V.quick} onChange={(e) => {
@@ -78,8 +80,8 @@ export function VoicePicker({ value, onChange, inherit, label, disabled, lazy, p
       setCustom(false); onChange(v);
     }}>
       {inherit !== undefined ? <option value="">{fmt(V.inherit, { v: voiceName(inherit, o) || '—' })}</option> : !value ? <option value="" disabled>{placeholder || '—'}</option> : null}
-      {value && !known.has(value) ? <optgroup label={V.current}><option value={value}>{value}</option></optgroup> : null}
-      {o.clones.length ? <optgroup label={V.clones}>{o.clones.map((c) => <option key={c.id} value={c.voiceId}>{c.name}{star(c.voiceId)}{c.reference ? '' : ' ' + V.noRef}</option>)}</optgroup> : null}
+      {value && !known.has(value) ? <optgroup label={V.current}><option value={value}>{voiceName(value, o)}</option></optgroup> : null}
+      {clones.length ? <optgroup label={V.clones}>{clones.map((c) => <option key={c.id} value={c.voiceId}>{c.name}{star(c.voiceId)}</option>)}</optgroup> : null}
       <optgroup label={V.common}>{common.map((id) => <option key={id} value={id}>{id}{star(id)}</option>)}</optgroup>
       <option value={CUSTOM}>{V.custom}</option>
     </select>

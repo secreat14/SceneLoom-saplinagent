@@ -15,6 +15,9 @@ logs/
 *.p12
 *.pfx
 node_modules/
+__pycache__/
+*.dmg
+*.dmg.sha256
 .venv/
 docker-images/
 *.tar
@@ -41,3 +44,6 @@ backend/video-render/scene/engine/episodes.gen.js
 config/video-voice.json
 course-video-project.zip
 ep01_full.mp4
+
+# Built VPN helper
+/backend/clawtask-auth/vpn-tunnel/bin/

@@ -1,4 +1,4 @@
-// 教学视频工作台的 MCP 工具：覆盖 video-studio 对外的全部接口（出片、分镜剪辑、素材库、风格库、校验、配音设置）。
+// ai视频工作台的 MCP 工具：覆盖 video-studio 对外的全部接口（出片、分镜剪辑、素材库、风格库、校验、配音设置）。
 // 调用路径与浏览器相同：MCP → agent-runtime /api/video/*（带本地服务令牌）→ video-studio → 其他视频服务。
 // 二进制文件（MP4、PNG、JPG、SRT）不经 MCP 传输，只返回项目内路径和浏览器地址；需要内容时用 workspace_read_file。
 // 配音 API Key 只能由用户在界面里填写或删除，这里不提供写入/删除密钥的工具。
@@ -152,7 +152,7 @@ export function registerVideoTools({ tool, request, z }) {
   }, (b, extra) => video('/voice/config', { method: 'PUT', body: b, signal: extra.signal }), idempotentWrite);
 
   // ---------- 默认音色、换音色（2026-12-17）：声音克隆在素材库“音色素材”里，分集音色在 02 分镜处理 → 镜头 → 配音里选 ----------
-  const voiceId = z.string().min(1).max(100).describe('MiniMax voice id (e.g. Chinese (Mandarin)_Straightforward_Boy) or a local cloned voice clone:<profile id> (free, made on this computer)');
+  const voiceId = z.string().min(1).max(100).describe('MiniMax voice id (e.g. Chinese (Mandarin)_Straightforward_Boy) or a local cloned voice clone:<profile id> (free, made on this computer; only voices the user has finished with Generate in the library work)');
   const voiceSetting = z.object({ voice_id: voiceId.nullable().optional(), speed: z.number().min(0.5).max(2).nullable().optional(), emotion: z.string().max(20).nullable().optional() });
   add('video_voice_default_get', 'Read the default narrator voice used for NEW episodes (voice, the built-in fallback, whether a custom default is set, its label and time). Existing episodes keep their own voice.', {},
     (a, extra) => video('/voice/default', { signal: extra.signal }), read);

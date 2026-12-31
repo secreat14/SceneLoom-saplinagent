@@ -22,6 +22,7 @@ export function EngineControls({ agent, composer, changingSession }: { agent: Ag
   const changed = !sameSelection(draft, agent.selection);
   const codex = draft.engine === 'codex';
   const grok = draft.engine === 'grok';
+  const clawtask = draft.engine === 'clawtask';
   const accountModels = codex && engine?.modelSelection === 'account';
   const catalogError = agent.enginesError || engine?.modelCatalogError;
   const models = engine?.models ?? [];
@@ -49,6 +50,10 @@ export function EngineControls({ agent, composer, changingSession }: { agent: Ag
       choose({ engine: value, providerId: 'sapling-grok-account', modelId: 'auto' });
       return;
     }
+    if (value === 'clawtask') {
+      choose({ engine: value, providerId: 'clawtask-relay', modelId: 'auto' });
+      return;
+    }
     const first = target?.providers?.[0];
     choose(value === 'codex' ? { engine: value, providerId: null, modelId: null } : { engine: value, providerId: first?.id ?? null, modelId: first?.defaultModelId || first?.models[0]?.id || null });
   }
@@ -69,12 +74,16 @@ export function EngineControls({ agent, composer, changingSession }: { agent: Ag
   }
   return <div className="conversation-engine-controls">
     <div className="engine-picker" title={accountModels ? t('engine.catalogLimit') : undefined}>
-      <select aria-label={t('engine.label')} value={draft.engine} disabled={disabled} onChange={event => chooseEngine(event.target.value as EngineSelection['engine'])}><option value="codex">Codex</option><option value="opencode">OpenCode</option><option value="claude">Claude Agent</option><option value="grok">Grok Build</option></select>
-      {!codex && !grok && <>
+      <select aria-label={t('engine.label')} value={draft.engine} disabled={disabled} onChange={event => chooseEngine(event.target.value as EngineSelection['engine'])}><option value="clawtask">Clawtask</option><option value="codex">Codex</option><option value="opencode">OpenCode</option><option value="claude">Claude Agent</option><option value="grok">Grok Build</option></select>
+      {!codex && !grok && !clawtask && <>
         <select aria-label={t('engine.provider')} value={draft.providerId || ''} disabled={disabled || !engine?.providers?.length} onChange={event => chooseProvider(event.target.value)}><option value="" disabled>{t('engine.pickProvider')}</option>{engine?.providers?.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
         <select aria-label={t('engine.model')} value={draft.modelId || ''} disabled={disabled || !provider?.models.length} onChange={event => choose({ ...draft, modelId: event.target.value })}><option value="" disabled>{t('engine.pickModel')}</option>{provider?.models.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
       </>}
       {grok && <span className="engine-note">{t('engine.grokDefault')}</span>}
+      {clawtask && <>
+        <span className="engine-note">{t('engine.clawtaskDefault')}</span>
+        {!ready && <button type="button" className="engine-refresh" onClick={() => window.dispatchEvent(new CustomEvent('clawtask-auth:open'))}>{t('engine.clawtaskManage')}</button>}
+      </>}
       {accountModels && <>
         <select aria-label={t('engine.model')} value={draft.modelId || ''} disabled={disabled || agent.enginesLoading} onChange={event => choose({ engine: 'codex', providerId: null, modelId: event.target.value || null })}>
           <option value="">{configuredModel ? t('engine.autoModel', { model: configuredModel }) : t('engine.autoModelUnknown')}</option>

@@ -1,10 +1,18 @@
-# 教学视频工作台 · Teaching Video Studio
+# ai视频工作台 · AI Video Studio
 
 面向需要制作教学视频的人：写旁白脚本，用 three.js 代码编排画面，在本机生成横屏 16:9 或竖屏 9:16 的成片，带配音、配乐和字幕。角色、道具、配色和机位都是全季共用的代码，所以每一集的人物完全一致。
 
 For people who make teaching videos. Write a narration script, arrange the scene in three.js code, and export a landscape 16:9 or portrait 9:16 video with narration, music and subtitles on your own Mac. The cast, props, palette and cameras are shared code, so characters are identical in every episode.
 
 本应用基于 [Saplingagent](https://github.com/extendmachine/Saplingagent) 内核 1.0.3 构建（MIT）。内核自带的说明保留在 [README.saplingagent.md](README.saplingagent.md) 和 [README.saplingagent.zh-CN.md](README.saplingagent.zh-CN.md)。
+
+## 下载安装包 / Download
+
+Apple 芯片的 Mac 可以直接下载打包好的安装包，不用装 ffmpeg、Python 或 Node：[Releases](https://github.com/secreat14/SceneLoom-saplinagent/releases)。双击 dmg 里的“安装 ai视频工作台”，按提示操作。安装包没有苹果开发者签名，第一次打开会被 macOS 拦下，到“系统设置 → 隐私与安全性”点“仍要打开”。声音克隆模型（约 5 GB）不在安装包里，在 素材库 → 音色素材 点“一键下载”。
+
+On an Apple silicon Mac you can install the packaged app from [Releases](https://github.com/secreat14/SceneLoom-saplinagent/releases) without setting up ffmpeg, Python or Node. It is not signed with an Apple Developer ID, so on first open go to System Settings → Privacy & Security and choose Open Anyway. The voice-cloning model (about 5 GB) is downloaded separately inside the app.
+
+下面是从源码安装的说明。/ The rest of this page covers installing from source.
 
 ## 系统与依赖 / Requirements
 

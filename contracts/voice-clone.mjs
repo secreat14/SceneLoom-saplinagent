@@ -9,7 +9,7 @@ export const SPEAK_TEXT_MAX = 2000;
 /** 语速：合成后用 ffmpeg atempo 变速（不变调） */
 export const SPEED_MIN = 0.5;
 export const SPEED_MAX = 2;
-/** 参考音时长（秒）：太短学不到音色，太长拖慢每一次合成 */
+/** 音色录音的时长（秒）：太短学不到音色，太长拖慢每一次合成 */
 export const REFERENCE_MIN_SEC = 3;
 export const REFERENCE_MAX_SEC = 60;
 

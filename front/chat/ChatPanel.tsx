@@ -12,7 +12,6 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import { ConversationControls } from './ConversationControls';
-import { EngineControls } from './EngineControls';
 import { PagePromptBridge } from './PagePromptBridge';
 import { ContextUsageCounter } from '../features/context-usage/ContextUsageCounter';
 import { ArrowUp, Check, LoaderCircle, RotateCcw, Square, Wrench } from 'lucide-react';
@@ -49,10 +48,9 @@ export function ChatPanel() {
   const agent = useSeedRuntime();
   const [changingSession, setChangingSession] = useState(false);
   const runtime = useExternalStoreRuntime({ messages: agent.messages, convertMessage, onNew: agent.onNew, onCancel: agent.onCancel, isRunning: agent.isRunning, isLoading: agent.isLoading, isSendDisabled: changingSession || agent.isLoading || agent.isChangingEngine || agent.isRestarting || !agent.engineReady, adapters: { attachments: attachmentAdapter } });
-  const selectedEngine = agent.engines.find(engine => engine.id === agent.selection.engine);
-  const selectedProvider = selectedEngine?.providers?.find(provider => provider.id === agent.selection.providerId);
+  const clawtaskEngine = agent.engines.find(engine => engine.id === 'clawtask');
   const offline = !agent.isLoading && !agent.engineReady;
-  const caption = agent.isLoading ? t('runtime.connecting') : offline ? t('chat.offline') : agent.activity || (agent.selection.engine === 'grok' ? t('engine.grokDefault') : agent.selection.engine !== 'codex' ? selectedProvider?.models.find(model => model.id === agent.selection.modelId)?.label : null) || t('chat.local');
+  const caption = agent.isLoading ? t('runtime.connecting') : offline ? t('engine.clawtaskManage') : agent.activity || (clawtaskEngine?.ready ? t('engine.clawtaskDefault') : t('chat.local'));
 
   return <AssistantRuntimeProvider runtime={runtime}>
     <PagePromptBridge composer={runtime.thread.composer} running={agent.isRunning} sendDisabled={changingSession || agent.isLoading || agent.isChangingEngine || agent.isRestarting || !agent.engineReady} />
@@ -73,15 +71,13 @@ export function ChatPanel() {
         </div>)}
       </ThreadPrimitive.Viewport>
       <div className="composer-area">
-        {offline && agent.engineErrorIssue ? <ErrorNotice error={agent.engineErrorIssue} /> : null}
-        <EngineControls agent={agent} composer={runtime.thread.composer} changingSession={changingSession} />
         {agent.error && <div className="chat-error" role="alert"><ErrorNotice error={agent.errorIssue} />{agent.retryable && <button type="button" disabled={agent.isRunning} onClick={() => { void agent.retry(); }}><RotateCcw size={12} />{t('common.retry')}</button>}</div>}
         <ComposerPrimitive.Root className="composer"><RestartDraft sessionId={agent.activeSessionId} /><ComposerAttachments />
           <ComposerPrimitive.Input addAttachmentOnPaste={false} className="composer-input" placeholder={t('chat.placeholder')} aria-label={t('chat.label')} rows={2} autoFocus />
           <div className="composer-bottom"><div className="composer-meta"><AttachFilesButton /><span className="input-hint">{t('chat.enter')}</span></div>{agent.isRunning ? <ComposerPrimitive.Cancel className="send-button stop-button" aria-label={t('chat.stop')}><Square size={14} fill="currentColor" /></ComposerPrimitive.Cancel> : <ComposerPrimitive.Send className="send-button" aria-label={t('chat.send')}><ArrowUp size={19} /></ComposerPrimitive.Send>}</div>
         </ComposerPrimitive.Root>
         <div className="runtime-footer"><span className={`runtime-caption ${offline ? 'runtime-offline' : ''}`} role="status">{agent.isRunning || agent.isLoading ? <LoaderCircle size={11} className="spinning" /> : <span className="connection-dot" />}{caption}</span>
-          <div className="conversation-actions">{offline && <button type="button" title={t('chat.reconnectTitle')} onClick={() => { void agent.refreshStatus(); void agent.refreshEngines(); }}><RotateCcw size={12} />{t('chat.reconnect')}</button>}</div>
+          <div className="conversation-actions">{offline && <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('clawtask-auth:open'))}>{t('engine.clawtaskManage')}</button>}</div>
         </div>
       </div>
     </ThreadPrimitive.Root></AttachmentDropzone>

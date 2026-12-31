@@ -1,6 +1,6 @@
-// 教学视频工作台的中英文文案（跟随页头的语言选择）。
+// ai视频工作台的中英文文案（跟随页头的语言选择）。
 const zh = {
-  title: '教学视频工作台',
+  title: 'ai视频工作台',
   subtitle: '脚本进，成片出。',
   episodes: '分集', newEpisode: '新建分集', create: '创建', cancel: '取消',
   epId: '分集 ID（如 ep02）', epTitle: '标题', epShots: '镜头数', epShotsHint: '创建后默认有这么多个空白镜头，之后在“分镜处理”页左侧随时增减。',
@@ -42,7 +42,7 @@ const zh = {
 };
 type Dict = typeof zh;
 const en: Dict = {
-  title: 'Teaching Video Studio',
+  title: 'AI Video Studio',
   subtitle: 'Script in, finished video out.',
   episodes: 'Episodes', newEpisode: 'New episode', create: 'Create', cancel: 'Cancel',
   epId: 'Episode ID (e.g. ep02)', epTitle: 'Title', epShots: 'Shots', epShotsHint: 'The episode starts with this many blank shots. Add or remove shots any time in the list on the left of the Storyboard page.',

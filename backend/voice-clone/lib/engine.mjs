@@ -72,7 +72,7 @@ export function createEngine(logger, { idleMinutes = 15 } = {}) {
     if (state === 'ready' || state === 'busy') return Promise.resolve(status());
     if (loading) return loading;
     const st = engineStatus();
-    if (!st.ready) return Promise.reject(new ServiceError('ENGINE_NOT_INSTALLED', '声音克隆引擎还没安装好：请在“声音克隆”页点“安装引擎”', 409));
+    if (!st.ready) return Promise.reject(new ServiceError('ENGINE_NOT_INSTALLED', '声音克隆模型还没下载：请在“素材库 → 音色素材”里点“一键下载”', 409));
     if (!fs.existsSync(WORKER)) return Promise.reject(new ServiceError('ENGINE_MISSING', '缺少引擎脚本 engine/worker.py', 500));
     state = 'loading';
     lastError = null;
